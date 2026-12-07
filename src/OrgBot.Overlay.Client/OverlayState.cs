@@ -219,7 +219,10 @@ public sealed class OverlayState
         NoteActivity(message.ChannelId, message.Timestamp);
         // A ping counts even when you wrote it (mentioning yourself in Discord is how you'd test this).
         var mentioned = Mentions(message);
-        if (!Reading(message.ChannelId) && (message.AuthorId != Me?.Id || mentioned))
+        // Your own messages typed in Discord light up the channel too (you may have been on your phone); ones sent from
+        // this overlay don't, and neither pops up unless it pings you.
+        var counts = message.AuthorId != Me?.Id || !message.ViaOverlay || mentioned;
+        if (!Reading(message.ChannelId) && counts)
         {
             _unread[message.ChannelId] = UnreadIn(message.ChannelId) + 1;
             if (mentioned)

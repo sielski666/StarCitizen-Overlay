@@ -121,6 +121,9 @@ public sealed class OverlaySettings
     /// <summary>Channel categories folded shut under ALL CHANNELS.</summary>
     public List<string> CollapsedCategories { get; set; } = [];
 
+    /// <summary>Channels taken off RECENT, and when: one shows again once it has a newer message.</summary>
+    public Dictionary<string, DateTimeOffset> RecentCleared { get; set; } = [];
+
     /// <summary>Show the island (a small pill) while the overlay is hidden with F9.</summary>
     public bool Island { get; set; } = true;
 

@@ -207,7 +207,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         RecentChannels.ReplaceWith(Channels
-            .Where(c => !unread.Contains(c) && State.LastActivityIn(c.Id) is not null)
+            .Where(c => !unread.Contains(c) && State.LastActivityIn(c.Id) is { } last &&
+                        (!_settings.RecentCleared.TryGetValue(c.Id, out var cleared) || last > cleared))
             .OrderByDescending(c => State.LastActivityIn(c.Id))
             .Take(RecentShown));
         OnPropertyChanged(nameof(HasUnreadChannels));
@@ -217,6 +218,39 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(AllChannelsOpen));
         OnPropertyChanged(nameof(AllChannelsChevron));
         RebuildSearch();
+    }
+
+    /// <summary>✕ on a RECENT row: hides it until that channel has a new message.</summary>
+    [RelayCommand]
+    private void RemoveRecent(ChannelItem? channel)
+    {
+        if (channel is null)
+        {
+            return;
+        }
+
+        _settings.RecentCleared[channel.Id] = State.LastActivityIn(channel.Id) ?? DateTimeOffset.UtcNow;
+        _save(_settings);
+        RebuildSections();
+    }
+
+    /// <summary>CLEAR on RECENT: empties it; channels come back as they get new messages.</summary>
+    [RelayCommand]
+    private void ClearRecent()
+    {
+        foreach (var channel in RecentChannels.ToList())
+        {
+            _settings.RecentCleared[channel.Id] = State.LastActivityIn(channel.Id) ?? DateTimeOffset.UtcNow;
+        }
+
+        // Forget channels that no longer exist so the settings file doesn't grow forever.
+        foreach (var gone in _settings.RecentCleared.Keys.Where(id => Channels.All(c => c.Id != id)).ToList())
+        {
+            _settings.RecentCleared.Remove(gone);
+        }
+
+        _save(_settings);
+        RebuildSections();
     }
 
     /// <summary>How many channels RECENT shows.</summary>

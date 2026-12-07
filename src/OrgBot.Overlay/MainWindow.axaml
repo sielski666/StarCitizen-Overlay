@@ -224,8 +224,23 @@
                           <ItemsControl ItemsSource="{Binding UnreadChannels}" ItemTemplate="{StaticResource ChannelRow}" />
                         </StackPanel>
                         <StackPanel IsVisible="{Binding HasRecentChannels}" Margin="0,0,0,6">
-                          <TextBlock Classes="section" Text="⟲  RECENT" />
-                          <ItemsControl ItemsSource="{Binding RecentChannels}" ItemTemplate="{StaticResource ChannelRow}" />
+                          <Grid Classes="section" ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="section" Text="⟲  RECENT" />
+                            <Button Grid.Column="1" Classes="clear" Content="CLEAR" Command="{Binding ClearRecentCommand}"
+                                    ToolTip.Tip="Empty RECENT (channels come back when they get new messages)" />
+                          </Grid>
+                          <ItemsControl ItemsSource="{Binding RecentChannels}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:ChannelItem">
+                                <Grid Classes="recent" ColumnDefinitions="*,Auto">
+                                  <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ChannelRow}" />
+                                  <Button Grid.Column="1" Classes="dismiss" Content="✕"
+                                          Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveRecentCommand}"
+                                          CommandParameter="{Binding}" ToolTip.Tip="Remove from RECENT" />
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
                         </StackPanel>
                         <Rectangle Classes="rule" />
                         <Button Classes="cathead" Command="{Binding ToggleAllChannelsCommand}" Margin="0,2,0,0">

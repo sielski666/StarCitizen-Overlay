@@ -40,8 +40,10 @@ public sealed class OverlayClientTests : IDisposable
         Assert.Equal(Changed.Messages | Changed.Unread, state.Apply(F(Msg("10", "1", "7", "hi"))).Changed);
         Assert.Single(state.MessagesIn("1"));
         Assert.True(state.Apply(F(Msg("11", "2", "7", "o7"))).Changed.HasFlag(Changed.Unread));
-        state.Apply(F(Msg("12", "2", "42", "me talking")));
-        Assert.Equal(1, state.UnreadIn("2"));
+        state.Apply(F(Msg("12", "2", "42", "me in the overlay").Replace("\"viaOverlay\":false", "\"viaOverlay\":true")));
+        Assert.Equal(1, state.UnreadIn("2"));          // sent from here: you've seen it
+        Assert.Null(state.Apply(F(Msg("13", "2", "42", "me in Discord"))).Toast);
+        Assert.Equal(2, state.UnreadIn("2"));          // typed in Discord: lights the channel, but no pop-up
 
         state.Select("2");
         Assert.Equal(0, state.TotalUnread);
@@ -95,16 +97,16 @@ public sealed class OverlayClientTests : IDisposable
     }
 
     [Fact]
-    public void Mentioning_yourself_in_Discord_pings_and_marks_the_channel_but_plain_own_messages_stay_quiet()
+    public void Mentioning_yourself_in_Discord_pings_and_marks_the_channel_and_plain_own_messages_only_light_it()
     {
         var state = NewState();
         var own = Msg("10", "2", "42", "just me").Replace("\"embeds\":[]", "\"embeds\":[],\"mentionUserIds\":[]");
-        Assert.Null(state.Apply(F(own)).Toast);
-        Assert.Equal(0, state.UnreadIn("2"));
+        Assert.Null(state.Apply(F(own)).Toast);     // your own: lights the channel, no pop-up
+        Assert.False(state.MentionedIn("2"));
 
         var ping = Msg("11", "2", "42", "@vex_sc test").Replace("\"embeds\":[]", "\"embeds\":[],\"mentionUserIds\":[\"42\"]");
         Assert.True(state.Apply(F(ping)).Toast?.Important);
-        Assert.Equal(1, state.UnreadIn("2"));
+        Assert.Equal(2, state.UnreadIn("2"));
         Assert.True(state.MentionedIn("2"));
 
         state.Select("2");

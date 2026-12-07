@@ -448,6 +448,44 @@
     <Setter Property="Foreground" Value="#5D6672" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+  <!-- RECENT: CLEAR in the heading, and an ✕ that shows on the row under the mouse -->
+  <Style Selector="Button.clear">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource HudDim}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="CornerRadius" Value="5" />
+  </Style>
+  <Style Selector="Button.clear:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#14FFFFFF" />
+  </Style>
+  <Style Selector="Button.clear:pointerover">
+    <Setter Property="Foreground" Value="{StaticResource HudAccent}" />
+  </Style>
+  <Style Selector="Grid.recent Button.dismiss">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource HudDim}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Grid.recent:pointerover Button.dismiss">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Grid.recent Button.dismiss:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#26FF6B81" />
+  </Style>
+  <Style Selector="Grid.recent Button.dismiss:pointerover">
+    <Setter Property="Foreground" Value="{StaticResource HudBad}" />
+  </Style>
+
   <Style Selector="Button.join">
     <Setter Property="Background" Value="{StaticResource HudAccentSoft}" />
     <Setter Property="Foreground" Value="{StaticResource HudAccent}" />
