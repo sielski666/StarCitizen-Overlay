@@ -6,7 +6,8 @@ public sealed record Me(string Id, string? Name);
 
 public sealed record Addon(string Id, string Name, string Version, string Description, bool Active);
 
-public sealed record Channel(string Id, string Name, string? Category, int Position, bool CanSend, string? Topic);
+public sealed record Channel(string Id, string Name, string? Category, int Position, bool CanSend, string? Topic,
+    DateTimeOffset? LastActivity = null);
 
 public sealed record Embed(string? Title, string? Description, string? Color);
 
@@ -16,7 +17,10 @@ public sealed record Message(
 
 public sealed record VoiceMember(string Id, string Name, string AvatarUrl, bool Muted, bool Deafened);
 
-public sealed record VoiceChannel(string Id, string Name, IReadOnlyList<VoiceMember> Members);
+public sealed record VoiceChannel(string Id, string Name, IReadOnlyList<VoiceMember> Members, bool CanJoin = false, string? JoinUrl = null);
+
+/// <summary>Join: moved straight there by the bot, or open <c>Url</c> in Discord to connect.</summary>
+public sealed record JoinVoiceResult(bool Moved, string Url, string? Note = null);
 
 public sealed record Job(
     string Id, string Title, string? Description, long Reward, int CrewSize, string PostedBy, string Status,

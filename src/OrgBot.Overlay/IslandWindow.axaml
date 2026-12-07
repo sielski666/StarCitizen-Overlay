@@ -5,27 +5,70 @@
         x:DataType="vm:MainViewModel"
         Title="OrgBot Overlay (hidden)"
         Icon="/Assets/AppIcon.ico"
+        Width="380" Height="150"
         SystemDecorations="None"
         Topmost="True"
         ShowInTaskbar="False"
         ShowActivated="False"
         CanResize="False"
-        SizeToContent="WidthAndHeight"
         Background="Transparent"
         TransparencyLevelHint="Transparent">
 
-  <!-- The island: a small pill that says the overlay is running while it's hidden (F9). It grows to show pop-ups.
-       Drag it anywhere; click it to bring the overlay back. -->
-  <Border Name="Pill" Margin="10" Padding="7,6,12,6" CornerRadius="19" ClipToBounds="True"
+  <Window.Styles>
+    <!-- The island: a pill that grows into a card when a message comes in, then shrinks back. -->
+    <Style Selector="Border.island">
+      <Setter Property="Width" Value="214" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="19" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Width" Duration="0:0:0.38" Easing="BackEaseOut" />
+          <DoubleTransition Property="Height" Duration="0:0:0.38" Easing="BackEaseOut" />
+          <CornerRadiusTransition Property="CornerRadius" Duration="0:0:0.3" Easing="CubicEaseOut" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.3" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.island.expanded">
+      <Setter Property="Width" Value="346" />
+      <Setter Property="Height" Value="98" />
+      <Setter Property="CornerRadius" Value="24" />
+    </Style>
+    <Style Selector="Border.island.important">
+      <Setter Property="BorderBrush" Value="#99FFB547" />
+    </Style>
+    <Style Selector="Border.island.bump">
+      <Setter Property="RenderTransform" Value="scale(1.04)" />
+    </Style>
+    <Style Selector="Grid.toast">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransform" Value="translateY(-6px)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.3" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Grid.toast.shown">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+    </Style>
+  </Window.Styles>
+
+  <Border Name="Pill" Classes="island" Classes.expanded="{Binding HasIslandToast}"
+          Classes.important="{Binding IslandToast.Important, FallbackValue=False}"
+          HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" Padding="7,6,12,6" ClipToBounds="True"
           BorderBrush="#2EFFFFFF" BorderThickness="1" BoxShadow="0 6 20 0 #99000000" Cursor="Hand"
-          ToolTip.Tip="Org Comms is hidden. Click to show it (F9), or drag to move.">
+          ToolTip.Tip="Org Comms is hidden. Click to show it (or the message), drag to move.">
     <Border.Background>
       <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#F5232830" Offset="0" />
-        <GradientStop Color="#F5161A20" Offset="1" />
+        <GradientStop Color="#F7232830" Offset="0" />
+        <GradientStop Color="#F7161A20" Offset="1" />
       </LinearGradientBrush>
     </Border.Background>
-    <StackPanel Spacing="6">
+    <Grid RowDefinitions="Auto,*">
       <StackPanel Orientation="Horizontal" Spacing="9">
         <Border Classes="logo" Width="22" Height="22" CornerRadius="7">
           <TextBlock Text="◆" FontSize="10" />
@@ -40,15 +83,16 @@
         <TextBlock Classes="mono dim" Text="{Binding HideKeyName}" FontSize="9.5" VerticalAlignment="Center" />
       </StackPanel>
 
-      <!-- A pop-up while hidden: the island stretches to show it -->
-      <Grid ColumnDefinitions="Auto,*" Width="290" Margin="4,0,0,3" IsVisible="{Binding HasIslandToast}">
+      <!-- The message, fading in as the island opens up -->
+      <Grid Grid.Row="1" Classes="toast" Classes.shown="{Binding HasIslandToast}" ColumnDefinitions="Auto,*" Margin="4,7,0,0">
         <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,9,0"
                  Fill="{Binding IslandToast.Important, Converter={x:Static vm:Brushes.ToastDot}, FallbackValue=Transparent}" />
         <StackPanel Grid.Column="1" Spacing="1">
-          <TextBlock Text="{Binding IslandToast.Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-          <TextBlock Text="{Binding IslandToast.Text}" TextWrapping="Wrap" MaxLines="2" Foreground="#B8C6D3" FontSize="12" />
+          <TextBlock Text="{Binding IslandToast.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding IslandToast.Text, FallbackValue=''}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                     Foreground="#B8C6D3" FontSize="12" />
         </StackPanel>
       </Grid>
-    </StackPanel>
+    </Grid>
   </Border>
 </Window>

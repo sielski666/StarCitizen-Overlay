@@ -78,8 +78,28 @@ public sealed class OverlayState
 
     public bool HasHistory(string channelId) => _messages.ContainsKey(channelId);
 
-    public void SetChannels(IEnumerable<Channel> channels) =>
-        _channels = channels.OrderBy(c => c.Category ?? "").ThenBy(c => c.Position).ToList();
+    /// <summary>The channels in the server's own order (the bot sends them sorted like Discord shows them).</summary>
+    public void SetChannels(IEnumerable<Channel> channels)
+    {
+        _channels = channels.ToList();
+        foreach (var c in _channels.Where(c => c.LastActivity is not null))
+        {
+            NoteActivity(c.Id, c.LastActivity!.Value);
+        }
+    }
+
+    private readonly Dictionary<string, DateTimeOffset> _activity = [];
+
+    /// <summary>When the channel last had a message, if known.</summary>
+    public DateTimeOffset? LastActivityIn(string channelId) => _activity.TryGetValue(channelId, out var at) ? at : null;
+
+    private void NoteActivity(string channelId, DateTimeOffset at)
+    {
+        if (!_activity.TryGetValue(channelId, out var old) || at > old)
+        {
+            _activity[channelId] = at;
+        }
+    }
 
     public void SetVoice(IEnumerable<VoiceChannel> voice) => _voice = voice.ToList();
 
@@ -173,7 +193,8 @@ public sealed class OverlayState
             }
         }
 
-        var changed = Changed.Messages;
+        var changed = Changed.Messages | Changed.Unread; // Unread also redraws the activity lists
+        NoteActivity(message.ChannelId, message.Timestamp);
         if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id)
         {
             _unread[message.ChannelId] = UnreadIn(message.ChannelId) + 1;

@@ -427,6 +427,27 @@
     <Setter Property="Fill" Value="{StaticResource HudLine}" />
     <Setter Property="Margin" Value="8,6" />
   </Style>
+  <Style Selector="TextBlock.ago">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="Foreground" Value="#5D6672" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.join">
+    <Setter Property="Background" Value="{StaticResource HudAccentSoft}" />
+    <Setter Property="Foreground" Value="{StaticResource HudAccent}" />
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Padding" Value="11,4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BorderBrush" Value="#664FC3D1" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.join:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#404FC3D1" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
   <Style Selector="Button.title">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="6,3" />

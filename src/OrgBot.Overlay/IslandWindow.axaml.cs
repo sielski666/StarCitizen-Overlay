@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using OrgBot.Overlay.Client;
 using OrgBot.Overlay.Platform;
 using OrgBot.Overlay.ViewModels;
@@ -9,15 +11,20 @@ namespace OrgBot.Overlay;
 
 /// <summary>
 /// The "island": a small pill that stays on screen while the overlay is hidden, so you know it's still running and
-/// still listening. It shows the link light and unread count, stretches to show pop-ups, can be dragged anywhere
-/// (it remembers where), and a click brings the overlay back.
+/// listening. It shows the link light and unread count, grows into a card for each new message, can be dragged
+/// anywhere (it remembers where), and a click brings the overlay back. The window is a little bigger than the pill so
+/// it has room to grow; clicks outside the pill go straight through to whatever is underneath.
 /// </summary>
 public sealed partial class IslandWindow : Window
 {
+    private readonly MainViewModel _vm;
     private readonly OverlaySettings _settings;
-    private PixelPoint _anchor; // the middle of the island's top edge, in screen pixels: it grows out from here
-    private bool _placed;
-    private PixelPoint _pressedAt;
+    private readonly DispatcherTimer _hitTest = new() { Interval = TimeSpan.FromMilliseconds(60) };
+    private bool _clickThrough;
+    private bool _pressed;
+    private bool _dragging;
+    private PixelPoint _pressScreen;
+    private PixelPoint _pressWindow;
 
     // For the XAML previewer.
     public IslandWindow() : this(new MainViewModel(new OverlaySettings(), _ => { }), new OverlaySettings())
@@ -26,77 +33,132 @@ public sealed partial class IslandWindow : Window
 
     public IslandWindow(MainViewModel vm, OverlaySettings settings)
     {
+        _vm = vm;
         _settings = settings;
         InitializeComponent();
         DataContext = vm;
 
-        Pill.PointerPressed += (_, e) =>
-        {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            {
-                return;
-            }
-
-            _pressedAt = Position;
-            BeginMoveDrag(e);
-            if (WindowsOverlay.Supported)
-            {
-                Released(); // on Windows the drag runs until the button is let go
-            }
-        };
-        Pill.PointerReleased += (_, _) =>
-        {
-            if (!WindowsOverlay.Supported)
-            {
-                Released();
-            }
-        };
+        Pill.PointerPressed += OnPressed;
+        Pill.PointerMoved += OnMoved;
+        Pill.PointerReleased += OnReleased;
+        _hitTest.Tick += (_, _) => UpdateClickThrough();
+        vm.PropertyChanged += OnViewModelChanged;
     }
 
     /// <summary>Clicked (not dragged): the overlay should come back.</summary>
     public event Action? Clicked;
 
-    private void Released()
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        var moved = Math.Abs(Position.X - _pressedAt.X) + Math.Abs(Position.Y - _pressedAt.Y);
-        if (moved < 4)
+        if (e.PropertyName == nameof(MainViewModel.IslandToast) && _vm.IslandToast is not null && IsVisible)
+        {
+            // A little bump on each new message, even when the island is already open.
+            Pill.Classes.Add("bump");
+            DispatcherTimer.RunOnce(() => Pill.Classes.Remove("bump"), TimeSpan.FromMilliseconds(150));
+        }
+    }
+
+    private void OnPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        _pressed = true;
+        _dragging = false;
+        _pressScreen = this.PointToScreen(e.GetPosition(this));
+        _pressWindow = Position;
+        e.Pointer.Capture(Pill);
+    }
+
+    private void OnMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_pressed)
+        {
+            return;
+        }
+
+        var now = this.PointToScreen(e.GetPosition(this));
+        var dx = now.X - _pressScreen.X;
+        var dy = now.Y - _pressScreen.Y;
+        if (!_dragging && Math.Abs(dx) + Math.Abs(dy) < 5)
+        {
+            return;
+        }
+
+        _dragging = true;
+        Position = new PixelPoint(_pressWindow.X + dx, _pressWindow.Y + dy);
+    }
+
+    private void OnReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_pressed)
+        {
+            return;
+        }
+
+        _pressed = false;
+        e.Pointer.Capture(null);
+        if (!_dragging)
         {
             Clicked?.Invoke();
             return;
         }
 
-        var scale = RenderScaling;
-        _anchor = new PixelPoint(Position.X + (int)(Bounds.Width * scale / 2), Position.Y);
-        _settings.IslandX = _anchor.X;
-        _settings.IslandY = _anchor.Y;
+        _settings.IslandX = Position.X;
+        _settings.IslandY = Position.Y;
+        try
+        {
+            _settings.Save();
+        }
+        catch (IOException)
+        {
+        }
     }
 
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        if (!_placed)
+        var scale = RenderScaling;
+        if (_settings.IslandX is { } x && _settings.IslandY is { } y &&
+            Screens.ScreenFromPoint(new PixelPoint((int)x + (int)(Width * scale / 2), (int)y + 20)) is not null)
         {
-            _placed = true;
+            Position = new PixelPoint((int)x, (int)y);
+        }
+        else
+        {
             var area = (Screens.Primary ?? Screens.All.FirstOrDefault())?.WorkingArea ?? new PixelRect(0, 0, 1920, 1080);
-            _anchor = _settings.IslandX is { } x && _settings.IslandY is { } y && Screens.ScreenFromPoint(new PixelPoint((int)x, (int)y)) is not null
-                ? new PixelPoint((int)x, (int)y)
-                : new PixelPoint(area.X + area.Width / 2, area.Y + 6);
+            Position = new PixelPoint(area.X + (area.Width - (int)(Width * scale)) / 2, area.Y);
         }
 
-        Place();
+        _clickThrough = false;
+        _hitTest.Start();
     }
 
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    protected override void OnClosed(EventArgs e)
     {
-        base.OnSizeChanged(e);
-        Place(); // grow and shrink around the middle, so the island stays where it was put
+        _hitTest.Stop();
+        _vm.PropertyChanged -= OnViewModelChanged;
+        base.OnClosed(e);
     }
 
-    private void Place()
+    /// <summary>Only the pill takes clicks; the empty space it grows into lets them through to the game or desktop.</summary>
+    private void UpdateClickThrough()
     {
-        if (_placed)
+        if (!IsVisible || WindowsOverlay.CursorPosition() is not { } cursor)
         {
-            Position = new PixelPoint(_anchor.X - (int)(Bounds.Width * RenderScaling / 2), _anchor.Y);
+            return;
+        }
+
+        var topLeft = Pill.PointToScreen(new Point(0, 0));
+        var bottomRight = Pill.PointToScreen(new Point(Pill.Bounds.Width, Pill.Bounds.Height));
+        var overPill = cursor.X >= topLeft.X && cursor.X <= bottomRight.X && cursor.Y >= topLeft.Y && cursor.Y <= bottomRight.Y;
+        var through = !overPill && !_pressed;
+        if (through != _clickThrough)
+        {
+            _clickThrough = through;
+            WindowsOverlay.SetClickThrough(TryGetPlatformHandle()?.Handle ?? IntPtr.Zero, through);
         }
     }
 }

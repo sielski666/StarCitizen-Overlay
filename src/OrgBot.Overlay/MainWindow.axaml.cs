@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using OrgBot.Overlay.Client;
 using OrgBot.Overlay.Platform;
@@ -42,9 +43,11 @@ public sealed partial class MainWindow : Window
         MaxHeight = OverlaySettings.MaxHeight;
         Width = Math.Min(settings.Width, OverlaySettings.MaxWidth);
         Height = Math.Min(settings.Height, OverlaySettings.MaxHeight);
-        Opacity = Math.Clamp(settings.Opacity, 0.35, 1);
-        MoreGlass.Click += (_, _) => Opacity = Math.Max(0.35, Math.Round(Opacity - 0.1, 2));
-        LessGlass.Click += (_, _) => Opacity = Math.Min(1, Math.Round(Opacity + 0.1, 2));
+        _frameBrush = Frame.Background;
+        _screenBrush = Screen.Background;
+        Glass = settings.Opacity;
+        MoreGlass.Click += (_, _) => Glass = Math.Round(Glass - 0.1, 2);
+        LessGlass.Click += (_, _) => Glass = Math.Round(Glass + 0.1, 2);
 
         Header.PointerPressed += (_, e) =>
         {
@@ -127,10 +130,47 @@ public sealed partial class MainWindow : Window
         _settings.Top = Position.Y;
         _settings.Width = Width;
         _settings.Height = Height;
-        _settings.Opacity = Opacity;
+        _settings.Opacity = Glass;
         SaveSettings();
 
         base.OnClosing(e);
+    }
+
+    private readonly IBrush? _frameBrush;
+    private readonly IBrush? _screenBrush;
+    private double _glass = 1;
+
+    /// <summary>
+    /// How solid the overlay's background is (GLASS − +), from 0.35 to 1. Only the backgrounds fade: text, the channel
+    /// drawer and pop-ups stay solid, so nothing shows through them (fading the whole window did that).
+    /// </summary>
+    public double Glass
+    {
+        get => _glass;
+        set
+        {
+            _glass = Math.Clamp(value, 0.35, 1);
+            Frame.Background = Faded(_frameBrush, _glass);
+            Screen.Background = Faded(_screenBrush, _glass);
+        }
+    }
+
+    private static IBrush? Faded(IBrush? brush, double opacity) => brush switch
+    {
+        LinearGradientBrush g => Copy(g, opacity),
+        ISolidColorBrush s => new SolidColorBrush(s.Color, opacity),
+        _ => brush,
+    };
+
+    private static LinearGradientBrush Copy(LinearGradientBrush g, double opacity)
+    {
+        var copy = new LinearGradientBrush { StartPoint = g.StartPoint, EndPoint = g.EndPoint, Opacity = opacity };
+        foreach (var stop in g.GradientStops)
+        {
+            copy.GradientStops.Add(new GradientStop(stop.Color, stop.Offset));
+        }
+
+        return copy;
     }
 
     /// <summary>

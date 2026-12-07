@@ -24,6 +24,7 @@
           <Border Grid.Column="3" Classes="badge" IsVisible="{Binding HasUnread}" Margin="4,0,6,0">
             <TextBlock Text="{Binding Unread}" />
           </Border>
+          <TextBlock Grid.Column="3" Classes="ago" Text="{Binding ActivityText}" IsVisible="{Binding !HasUnread}" Margin="4,0,8,0" />
         </Grid>
       </Button>
     </DataTemplate>
@@ -72,7 +73,7 @@
       </Border>
 
       <!-- The screen: darker, inset, with faint corner brackets -->
-      <Border Grid.Row="1" Margin="8,0,8,6" CornerRadius="11" Background="{StaticResource HudScreen}" ClipToBounds="True"
+      <Border Grid.Row="1" Name="Screen" Margin="8,0,8,6" CornerRadius="11" Background="{StaticResource HudScreen}" ClipToBounds="True"
               BorderBrush="#1AFFFFFF" BorderThickness="1" BoxShadow="inset 0 2 10 0 #80000000">
       <Panel>
         <Path Data="M0,9 L0,0 L9,0" Stroke="#664FC3D1" StrokeThickness="1.5" Margin="6" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
@@ -250,13 +251,20 @@
                     <DataTemplate x:DataType="vm:VoiceChannelItem">
                       <Border Classes="card hover" Margin="0,0,0,8" Opacity="{Binding IsEmpty, Converter={x:Static vm:Brushes.EmptyOpacity}}">
                         <StackPanel Spacing="8">
-                          <Grid ColumnDefinitions="Auto,*,Auto">
+                          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                             <TextBlock Text="🔊" FontSize="12" Foreground="{StaticResource HudDim}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" />
-                            <Border Grid.Column="2" Classes="pill" IsVisible="{Binding !IsEmpty}">
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Border Grid.Column="2" Classes="pill" IsVisible="{Binding !IsEmpty}" Margin="6,0,0,0">
                               <TextBlock Classes="amber" Text="{Binding Count}" />
                             </Border>
+                            <Button Grid.Column="3" Classes="join" Content="JOIN" Margin="8,0,0,0" Command="{Binding JoinCommand}"
+                                    IsVisible="{Binding CanJoin}"
+                                    ToolTip.Tip="Join this voice channel (moves you if you're already in voice, otherwise opens it in Discord)" />
+                            <Border Grid.Column="3" Classes="pill" Margin="8,0,0,0" IsVisible="{Binding HasMe}">
+                              <TextBlock Text="CONNECTED" Foreground="{StaticResource HudGood}" />
+                            </Border>
                           </Grid>
+                          <TextBlock Classes="dim" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
                           <ItemsControl ItemsSource="{Binding Members}" IsVisible="{Binding !IsEmpty}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:VoiceMemberItem">
@@ -284,7 +292,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock Classes="dim" TextWrapping="Wrap" Margin="2,0"
-                           Text="Voice channels you can see in Discord. Join one in Discord itself; the overlay doesn't carry audio." />
+                           Text="JOIN moves you straight there if you're already in voice; otherwise it opens the channel in Discord to connect. The overlay doesn't carry audio." />
               </StackPanel>
             </ScrollViewer>
           </TabItem>

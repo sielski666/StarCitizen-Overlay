@@ -37,7 +37,7 @@ public sealed class OverlayClientTests : IDisposable
     {
         var state = NewState();
 
-        Assert.Equal(Changed.Messages, state.Apply(F(Msg("10", "1", "7", "hi"))).Changed);
+        Assert.Equal(Changed.Messages | Changed.Unread, state.Apply(F(Msg("10", "1", "7", "hi"))).Changed);
         Assert.Single(state.MessagesIn("1"));
         Assert.True(state.Apply(F(Msg("11", "2", "7", "o7"))).Changed.HasFlag(Changed.Unread));
         state.Apply(F(Msg("12", "2", "42", "me talking")));

@@ -36,9 +36,9 @@ public class ChannelDrawerTests
     }
 
     [Fact]
-    public void Picking_a_channel_opens_it_closes_the_drawer_and_puts_it_under_recent()
+    public void Picking_a_channel_opens_it_and_closes_the_drawer()
     {
-        var (vm, settings) = Create();
+        var (vm, _) = Create();
         vm.IsChannelDrawerOpen = true;
         var trading = vm.Channels[2];
         vm.SelectChannelCommand.Execute(trading);
@@ -47,24 +47,43 @@ public class ChannelDrawerTests
         Assert.True(trading.IsSelected);
         Assert.False(vm.IsChannelDrawerOpen);
         Assert.Equal("#trading", vm.ChannelTitle);
-        Assert.Equal("3", settings.RecentChannels[0]);
 
         vm.SelectChannelCommand.Execute(vm.Channels[0]);
         Assert.False(trading.IsSelected);
-        Assert.Equal(["general", "trading"], vm.RecentChannels.Select(c => c.Name));
     }
 
     [Fact]
-    public void Recent_keeps_the_last_five()
+    public void Recent_lists_the_channels_with_the_newest_messages_and_how_long_ago()
     {
-        var (vm, settings) = Create();
-        foreach (var c in vm.Channels.ToList().Concat(vm.Channels.Take(2)))
+        var settings = new OverlaySettings();
+        var vm = new MainViewModel(settings, _ => { });
+        var now = DateTimeOffset.Now;
+        vm.State.SetChannels([
+            new Channel("1", "general", "ArmorEx", 0, true, null, now.AddMinutes(-4)),
+            new Channel("2", "fleet-ops", "Ops", 0, true, null, now.AddHours(-2)),
+            new Channel("3", "quiet", "Ops", 1, true, null),
+            new Channel("4", "trading", "Ops", 2, true, null, now.AddSeconds(-10)),
+        ]);
+        foreach (var c in vm.State.Channels)
         {
-            vm.SelectChannelCommand.Execute(c);
+            vm.Channels.Add(new ChannelItem(c));
         }
 
-        Assert.Equal(OverlaySettings.RecentKept, settings.RecentChannels.Count);
-        Assert.Equal(["2", "1", "5", "4", "3"], settings.RecentChannels);
+        vm.IsChannelDrawerOpen = true;
+        Assert.Equal(["trading", "general", "fleet-ops"], vm.RecentChannels.Select(c => c.Name));
+        Assert.Equal(["now", "4m", "2h"], vm.RecentChannels.Select(c => c.ActivityText));
+        Assert.Equal("", vm.Channels[2].ActivityText);
+    }
+
+    [Theory]
+    [InlineData(-30, "now")]
+    [InlineData(-90, "1m")]
+    [InlineData(-7200, "2h")]
+    [InlineData(-3 * 86400, "3d")]
+    public void Ago_reads_like_a_chat_app(int seconds, string expected)
+    {
+        var now = DateTimeOffset.Now;
+        Assert.Equal(expected, MainViewModel.Ago(now.AddSeconds(seconds), now));
     }
 
     [Fact]
@@ -96,8 +115,9 @@ public class ChannelDrawerTests
         var (vm, settings) = Create();
         Assert.True(vm.AllChannelsOpen); // nothing unread or recent yet
 
-        vm.SelectChannelCommand.Execute(vm.Channels[0]);
-        Assert.False(vm.AllChannelsOpen); // folded by default once RECENT has something
+        vm.Channels[0].Unread = 1;
+        vm.IsChannelDrawerOpen = true;
+        Assert.False(vm.AllChannelsOpen); // folded by default once UNREAD or RECENT has something
         vm.ToggleAllChannelsCommand.Execute(null);
         Assert.True(vm.AllChannelsOpen);
         Assert.True(settings.AllChannelsOpen);

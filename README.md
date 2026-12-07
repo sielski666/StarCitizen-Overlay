@@ -18,10 +18,11 @@ A see-through window that sits on top of Star Citizen, styled like a comms hands
 the top. Run the game in **Borderless** mode, or the game draws over it.
 
 - **Comms:** read a channel live and reply. Replies appear in Discord under your own name. ☰, the channel name or
-  **Ctrl+K** slides out the channel drawer: **Unread** first, then **Recent** (your last five), then **All channels** by
+  **Ctrl+K** slides out the channel drawer: **Unread** first, then **Recent** (channels with the newest messages, with how long ago), then **All channels** by
   category, with a search box (type, Enter). New messages you're not looking at pop up quietly (one pop-up per channel);
   @mentions pop up with a chime. Press 🔔 on a channel to get the chime for every message there.
-- **Voice:** who is in which voice channel, with mute and deafen. Audio stays in Discord.
+- **Voice:** who is in which voice channel, with mute and deafen. **JOIN** moves you there if you're already in voice
+  (the bot needs **Move Members**), otherwise it opens the channel in your Discord app. Audio stays in Discord.
 - **Jobs:** open jobs and events, with Join and Leave buttons. *Switched off in the overlay for now*
   (`MainViewModel.JobsTabEnabled`); jobs still work in Discord.
 - **Me:** your level and progress, Org Credits, reputation, IOUs owed to you, stocks, and the org treasury. *Switched off
@@ -44,7 +45,7 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
 - **F10** switches between *click-through* (the mouse goes to the game) and *interactive* (use the overlay). Drag the
   header to move it, the corner to resize it, and **GLASS − / +** to make it more or less see-through.
 - **F9** hides or shows the whole overlay. While it's hidden a small **island** stays on screen (top middle at first): it shows the link light and
-  unread count, stretches to show every new message as it comes in, can be dragged anywhere, and a click brings the overlay back. Turn it off with
+  unread count, grows into a card for every new message as it comes in, can be dragged anywhere, and a click brings the overlay back. Turn it off with
   **Island while hidden** in the tray menu.
 - **Updates itself:** a little after it starts (and every 6 hours), the overlay looks for a newer version, downloads it
   in the background and swaps it in. **Update … ready: restart** in the footer (and the tray menu) starts the new

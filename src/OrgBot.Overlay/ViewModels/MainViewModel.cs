@@ -76,7 +76,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>UNREAD in the channel drawer: channels with new messages.</summary>
     public ObservableCollection<ChannelItem> UnreadChannels { get; } = [];
 
-    /// <summary>RECENT in the channel drawer: the last few channels opened (not already under UNREAD).</summary>
+    /// <summary>RECENT in the channel drawer: the channels with the newest messages (not already under UNREAD).</summary>
     public ObservableCollection<ChannelItem> RecentChannels { get; } = [];
 
     /// <summary>What the drawer's search box finds.</summary>
@@ -126,7 +126,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnIsChannelDrawerOpenChanged(bool value)
     {
-        if (!value)
+        if (value)
+        {
+            RebuildSections(); // fresh "2m ago" times
+        }
+        else
         {
             ChannelSearch = "";
         }
@@ -196,10 +200,16 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var unread = Channels.Where(c => c.Unread > 0).OrderByDescending(c => c.Unread).ToList();
         UnreadChannels.ReplaceWith(unread);
-        RecentChannels.ReplaceWith(_settings.RecentChannels
-            .Select(id => Channels.FirstOrDefault(c => c.Id == id))
-            .OfType<ChannelItem>()
-            .Where(c => !unread.Contains(c)));
+        var now = DateTimeOffset.Now;
+        foreach (var channel in Channels)
+        {
+            channel.ActivityText = Ago(State.LastActivityIn(channel.Id), now);
+        }
+
+        RecentChannels.ReplaceWith(Channels
+            .Where(c => !unread.Contains(c) && State.LastActivityIn(c.Id) is not null)
+            .OrderByDescending(c => State.LastActivityIn(c.Id))
+            .Take(RecentShown));
         OnPropertyChanged(nameof(HasUnreadChannels));
         OnPropertyChanged(nameof(HasRecentChannels));
         OnPropertyChanged(nameof(UnreadTotal));
@@ -207,6 +217,25 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(AllChannelsOpen));
         OnPropertyChanged(nameof(AllChannelsChevron));
         RebuildSearch();
+    }
+
+    /// <summary>How many channels RECENT shows.</summary>
+    public const int RecentShown = 6;
+
+    /// <summary>"now", "4m", "2h", "3d": how long ago a channel last had a message.</summary>
+    public static string Ago(DateTimeOffset? at, DateTimeOffset now)
+    {
+        if (at is not { } when)
+        {
+            return "";
+        }
+
+        var gap = now - when;
+        return gap.TotalMinutes < 1 ? "now"
+            : gap.TotalHours < 1 ? $"{(int)gap.TotalMinutes}m"
+            : gap.TotalDays < 1 ? $"{(int)gap.TotalHours}h"
+            : gap.TotalDays < 7 ? $"{(int)gap.TotalDays}d"
+            : when.ToLocalTime().ToString("d MMM");
     }
 
     private void RebuildSearch()
@@ -807,12 +836,6 @@ public sealed partial class MainViewModel : ObservableObject
                 group.ToggleCommand.Execute(null); // open the category of the channel being shown
             }
 
-            _settings.RecentChannels.Remove(newValue.Id);
-            _settings.RecentChannels.Insert(0, newValue.Id);
-            if (_settings.RecentChannels.Count > OverlaySettings.RecentKept)
-            {
-                _settings.RecentChannels.RemoveRange(OverlaySettings.RecentKept, _settings.RecentChannels.Count - OverlaySettings.RecentKept);
-            }
         }
 
         OnPropertyChanged(nameof(ChannelTitle));
@@ -949,7 +972,59 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     private void UpdateVoice() =>
-        Voice.ReplaceWith(State.Voice.Select(v => new VoiceChannelItem(v, State.Me?.Id)).OrderBy(v => v.IsEmpty));
+        Voice.ReplaceWith(State.Voice.Select(v => new VoiceChannelItem(v, State.Me?.Id, JoinVoiceAsync)));
+
+    /// <summary>
+    /// Join: if you're already in voice the bot moves you there straight away; otherwise the channel opens in your
+    /// Discord app, where it connects (the overlay itself carries no audio).
+    /// </summary>
+    private async Task JoinVoiceAsync(VoiceChannelItem voice)
+    {
+        if (_api is not { } api)
+        {
+            return;
+        }
+
+        voice.Busy = true;
+        voice.Note = null;
+        try
+        {
+            var result = await api.JoinVoiceAsync(voice.Id);
+            if (result is null)
+            {
+                voice.Note = "You can't join that channel.";
+            }
+            else if (result.Moved)
+            {
+                voice.Note = result.Note; // the live feed shows you arriving
+            }
+            else
+            {
+                OpenLink(result.Url);
+                voice.Note = result.Note ?? "Opening it in Discord…";
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            voice.Note = "The bot isn't answering. Try again in a moment.";
+        }
+        finally
+        {
+            voice.Busy = false;
+        }
+    }
+
+    /// <summary>Opens a link (a discord:// one opens the Discord app). Replaceable for tests.</summary>
+    public Action<string> OpenLink { get; set; } = url =>
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+        }
+    };
 
     private void UpdateJobs()
     {

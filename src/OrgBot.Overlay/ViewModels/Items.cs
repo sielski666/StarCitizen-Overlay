@@ -16,6 +16,10 @@ public sealed partial class ChannelItem(Channel channel) : ObservableObject
 
     public string Name => Channel.Name;
 
+    /// <summary>How long ago it last had a message ("4m"), shown under RECENT.</summary>
+    [ObservableProperty]
+    private string _activityText = "";
+
     /// <summary>The channel open in Comms (lit up in the channel list).</summary>
     [ObservableProperty]
     private bool _isSelected;
@@ -151,9 +155,32 @@ public static class Avatars
     }
 }
 
-public sealed class VoiceChannelItem(VoiceChannel channel, string? meId)
+public sealed partial class VoiceChannelItem(VoiceChannel channel, string? meId, Func<VoiceChannelItem, Task>? join = null) : ObservableObject
 {
+    public VoiceChannel Channel => channel;
+
+    public string Id => channel.Id;
+
     public string Name => channel.Name;
+
+    /// <summary>Show the Join button: you may connect and you're not already there.</summary>
+    public bool CanJoin => channel.CanJoin && !HasMe && join is not null;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(JoinCommand))]
+    private bool _busy;
+
+    /// <summary>What happened after Join ("Opening Discord…"), or why it didn't work.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNote))]
+    private string? _note;
+
+    public bool HasNote => !string.IsNullOrEmpty(Note);
+
+    private bool NotBusy() => !Busy;
+
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    private Task Join() => join?.Invoke(this) ?? Task.CompletedTask;
 
     public string Count => channel.Members.Count == 0 ? "" : channel.Members.Count.ToString();
 

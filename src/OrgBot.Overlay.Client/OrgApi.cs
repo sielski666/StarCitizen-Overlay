@@ -31,6 +31,18 @@ public sealed class OrgApi(HttpClient http)
     public async Task<IReadOnlyList<VoiceChannel>> GetVoiceAsync(CancellationToken ct = default) =>
         await GetAsync<List<VoiceChannel>>("overlay/api/voice", ct) ?? [];
 
+    /// <summary>Moves you to the voice channel if you're already in voice; otherwise says which link opens it in Discord.</summary>
+    public async Task<JoinVoiceResult?> JoinVoiceAsync(string channelId, CancellationToken ct = default)
+    {
+        using var response = await http.PostAsync($"overlay/api/voice/{channelId}/join", null, ct);
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            throw new SignedOutException();
+        }
+
+        return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<JoinVoiceResult>(Json, ct) : null;
+    }
+
     public async Task<IReadOnlyList<Job>> GetOpenJobsAsync(CancellationToken ct = default) =>
         await GetAsync<List<Job>>("jobs/api/open", ct) ?? [];
 

@@ -101,6 +101,21 @@ internal static partial class WindowsOverlay
         }
     }
 
+    /// <summary>Where the mouse pointer is on screen, in pixels (null where that can't be read).</summary>
+    public static (int X, int Y)? CursorPosition() =>
+        Supported && GetCursorPos(out var p) ? (p.X, p.Y) : null;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetCursorPos(out NativePoint point);
+
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static partial IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
 

@@ -108,11 +108,6 @@ public sealed class OverlaySettings
 
     public string? LastChannelId { get; set; }
 
-    /// <summary>Channels opened most recently, newest first (the RECENT list in the channel drawer).</summary>
-    public List<string> RecentChannels { get; set; } = [];
-
-    public const int RecentKept = 5;
-
     /// <summary>ALL CHANNELS unfolded in the channel drawer.</summary>
     public bool AllChannelsOpen { get; set; }
 
