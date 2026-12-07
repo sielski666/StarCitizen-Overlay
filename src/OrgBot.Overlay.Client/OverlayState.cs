@@ -76,6 +76,11 @@ public sealed class OverlayState
 
     public int TotalUnread => _unread.Values.Sum();
 
+    private readonly HashSet<string> _mentioned = [];
+
+    /// <summary>Something in the channel pinged you since you last looked (the drawer shows @).</summary>
+    public bool MentionedIn(string channelId) => _mentioned.Contains(channelId);
+
     public bool HasHistory(string channelId) => _messages.ContainsKey(channelId);
 
     /// <summary>The channels in the server's own order (the bot sends them sorted like Discord shows them).</summary>
@@ -123,6 +128,7 @@ public sealed class OverlayState
         if (channelId is not null)
         {
             _unread.Remove(channelId);
+            _mentioned.Remove(channelId);
         }
     }
 
@@ -159,7 +165,7 @@ public sealed class OverlayState
     /// <summary>True if the message pings this member: them, a role they have, @everyone or @here.</summary>
     public bool Mentions(Message message)
     {
-        if (Me is null || message.AuthorId == Me.Id)
+        if (Me is null)
         {
             return false;
         }
@@ -172,6 +178,11 @@ public sealed class OverlayState
         }
 
         // Older bots only send the text.
+        if (message.AuthorId == Me.Id)
+        {
+            return false;
+        }
+
         var text = message.Content.Replace("\u200b", "");
         return text.Contains("@everyone", StringComparison.OrdinalIgnoreCase) ||
                text.Contains("@here", StringComparison.OrdinalIgnoreCase) ||
@@ -206,15 +217,22 @@ public sealed class OverlayState
 
         var changed = Changed.Messages | Changed.Unread; // Unread also redraws the activity lists
         NoteActivity(message.ChannelId, message.Timestamp);
-        if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id)
+        // A ping counts even when you wrote it (mentioning yourself in Discord is how you'd test this).
+        var mentioned = Mentions(message);
+        if (!Reading(message.ChannelId) && (message.AuthorId != Me?.Id || mentioned))
         {
             _unread[message.ChannelId] = UnreadIn(message.ChannelId) + 1;
+            if (mentioned)
+            {
+                _mentioned.Add(message.ChannelId);
+            }
+
             changed |= Changed.Unread;
         }
 
         var channel = _channels.FirstOrDefault(c => c.Id == message.ChannelId)?.Name ?? "a channel";
         Toast? toast = null;
-        if (Mentions(message))
+        if (mentioned)
         {
             toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, message.ChannelId);
         }

@@ -690,44 +690,86 @@ public sealed partial class MainViewModel : ObservableObject
     public void StartUpdates(Updater updater, TimeSpan? firstDelay = null, TimeSpan? every = null)
     {
         _updates?.Cancel();
+        _updater = updater;
         var stop = _updates = new CancellationTokenSource();
         _ = Task.Run(async () =>
         {
             try
             {
                 await Task.Delay(firstDelay ?? TimeSpan.FromSeconds(20), stop.Token);
-                while (!stop.IsCancellationRequested)
+                while (!stop.IsCancellationRequested && !await CheckForUpdatesAsync(manual: false, stop.Token))
                 {
-                    try
-                    {
-                        if (await updater.CheckAsync(stop.Token) is { } update)
-                        {
-                            await updater.InstallAsync(update, stop.Token);
-                            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                            {
-                                UpdateText = $"Update {update.Version} ready: restart";
-                                UpdateReady = true;
-                            });
-                            return; // the next one is found after the restart
-                        }
-                    }
-                    catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException
-                                                  or TaskCanceledException && !stop.IsCancellationRequested)
-                    {
-                        if (e is UnauthorizedAccessException)
-                        {
-                            Avalonia.Threading.Dispatcher.UIThread.Post(() => UpdateText = e.Message);
-                            return; // can't write next to itself: say so once, don't keep trying
-                        }
-                    }
-
-                    await Task.Delay(every ?? TimeSpan.FromHours(6), stop.Token);
+                    await Task.Delay(every ?? UpdateInterval, stop.Token);
                 }
             }
             catch (OperationCanceledException)
             {
             }
         });
+    }
+
+    /// <summary>How often a running overlay looks for a new version.</summary>
+    public static readonly TimeSpan UpdateInterval = TimeSpan.FromMinutes(30);
+
+    private Updater? _updater;
+    private int _checkingForUpdates;
+
+    /// <summary>"Check for updates" in the tray: looks now and says what it found.</summary>
+    public bool CanCheckForUpdates => _updater is not null;
+
+    public void CheckForUpdatesNow() => _ = Task.Run(() => CheckForUpdatesAsync(manual: true, _updates?.Token ?? CancellationToken.None));
+
+    /// <summary>Looks for a new version and downloads it. True once one is ready (or updating can't work here).</summary>
+    private async Task<bool> CheckForUpdatesAsync(bool manual, CancellationToken ct)
+    {
+        if (_updater is not { } updater || UpdateReady || Interlocked.Exchange(ref _checkingForUpdates, 1) == 1)
+        {
+            return UpdateReady;
+        }
+
+        void Say(string? text) => Avalonia.Threading.Dispatcher.UIThread.Post(() => UpdateText = text);
+        try
+        {
+            if (manual)
+            {
+                Say("Checking for updates…");
+            }
+
+            if (await updater.CheckAsync(ct) is not { } update)
+            {
+                if (manual)
+                {
+                    Say($"Up to date (v{updater.Current})");
+                }
+
+                return false;
+            }
+
+            Say($"Downloading {update.Version}…");
+            await updater.InstallAsync(update, ct);
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                UpdateText = $"Update {update.Version} ready: restart";
+                UpdateReady = true;
+            });
+            return true; // the next one is found after the restart
+        }
+        catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException
+                                      or TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            if (e is UnauthorizedAccessException)
+            {
+                Say(e.Message);
+                return true; // can't write next to itself: say so once, don't keep trying
+            }
+
+            Say(manual ? "Couldn't reach GitHub to check for updates" : null);
+            return false;
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _checkingForUpdates, 0);
+        }
     }
 
     private void Disconnect(string? message)
@@ -1083,6 +1125,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var channel in Channels)
         {
             channel.Unread = State.UnreadIn(channel.Id);
+            channel.Mentioned = State.MentionedIn(channel.Id);
         }
 
         UnreadBadge = State.TotalUnread switch { 0 => "", > 99 => "99+", var n => n.ToString() };

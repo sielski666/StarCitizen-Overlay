@@ -94,6 +94,23 @@ public sealed class OverlayClientTests : IDisposable
         Assert.Equal(pops, state.Apply(F(frame)).Toast is { Important: true });
     }
 
+    [Fact]
+    public void Mentioning_yourself_in_Discord_pings_and_marks_the_channel_but_plain_own_messages_stay_quiet()
+    {
+        var state = NewState();
+        var own = Msg("10", "2", "42", "just me").Replace("\"embeds\":[]", "\"embeds\":[],\"mentionUserIds\":[]");
+        Assert.Null(state.Apply(F(own)).Toast);
+        Assert.Equal(0, state.UnreadIn("2"));
+
+        var ping = Msg("11", "2", "42", "@vex_sc test").Replace("\"embeds\":[]", "\"embeds\":[],\"mentionUserIds\":[\"42\"]");
+        Assert.True(state.Apply(F(ping)).Toast?.Important);
+        Assert.Equal(1, state.UnreadIn("2"));
+        Assert.True(state.MentionedIn("2"));
+
+        state.Select("2");
+        Assert.False(state.MentionedIn("2"));
+    }
+
     [Theory]
     [InlineData("hi @si", 6, 3, "si")]
     [InlineData("@", 1, 0, "")]

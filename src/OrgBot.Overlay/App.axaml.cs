@@ -21,8 +21,8 @@ public sealed class App : Application
             var window = new MainWindow(vm, settings);
             desktop.MainWindow = window;
             desktop.ShutdownRequested += (_, _) => vm.Shutdown();
+            StartUpdates(desktop, settings, vm); // first, so the tray knows whether updating works here
             AddTrayIcon(desktop, window, vm);
-            StartUpdates(desktop, settings, vm);
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -32,9 +32,12 @@ public sealed class App : Application
     private static void StartUpdates(IClassicDesktopStyleApplicationLifetime desktop, OverlaySettings settings, MainViewModel vm)
     {
         var exe = Environment.ProcessPath;
-        if (exe is null || !string.Equals(Path.GetFileName(exe), Updater.AssetName, StringComparison.OrdinalIgnoreCase))
+        // A developer build (dotnet run) runs as dotnet or OrgBot.Overlay: nothing to update. The released exe updates
+        // whatever it's called (browsers save a second download as "OrgBotOverlay (1).exe").
+        var name = exe is null ? "" : Path.GetFileNameWithoutExtension(exe);
+        if (exe is null || !name.StartsWith("OrgBotOverlay", StringComparison.OrdinalIgnoreCase))
         {
-            return; // a developer build (dotnet run): nothing to update
+            return;
         }
 
         Updater.CleanUp(exe);
@@ -82,6 +85,9 @@ public sealed class App : Application
             }
         };
 
+        var check = new NativeMenuItem("Check for updates") { IsVisible = vm.CanCheckForUpdates };
+        check.Click += (_, _) => vm.CheckForUpdatesNow();
+
         var island = new NativeMenuItem("Island while hidden") { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = window.IslandEnabled };
         island.Click += (_, _) =>
         {
@@ -96,7 +102,7 @@ public sealed class App : Application
         {
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://OrgBotOverlay/Assets/AppIcon.ico"))),
             ToolTipText = "OrgBot Overlay",
-            Menu = [showHide, island, portal, update, new NativeMenuItemSeparator(), quit],
+            Menu = [showHide, island, portal, check, update, new NativeMenuItemSeparator(), quit],
         };
         tray.Clicked += (_, _) => window.ToggleHidden();
         TrayIcon.SetIcons(this, [tray]);

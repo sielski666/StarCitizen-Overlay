@@ -29,6 +29,10 @@ public sealed partial class ChannelItem(Channel channel) : ObservableObject
     private int _unread;
 
     public bool HasUnread => Unread > 0;
+
+    /// <summary>You were @mentioned here since you last looked.</summary>
+    [ObservableProperty]
+    private bool _mentioned;
 }
 
 /// <summary>A category in the channel list: a heading that folds its channels away.</summary>

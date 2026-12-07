@@ -149,6 +149,12 @@
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+  <Style Selector="Border.badge.mention">
+    <Setter Property="Background" Value="{StaticResource HudBad}" />
+  </Style>
+  <Style Selector="Border.badge.mention > TextBlock">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
 
   <!-- Round avatars (the class is still called hex from the old theme) -->
   <Style Selector="Path.hex">

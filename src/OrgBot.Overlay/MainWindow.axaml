@@ -21,9 +21,14 @@
           <Border Classes="marker" />
           <TextBlock Grid.Column="1" Classes="hash" Text="#" Margin="7,0,5,0" VerticalAlignment="Center" />
           <TextBlock Grid.Column="2" Classes="name" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-          <Border Grid.Column="3" Classes="badge" IsVisible="{Binding HasUnread}" Margin="4,0,6,0">
-            <TextBlock Text="{Binding Unread}" />
-          </Border>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3" Margin="4,0,6,0" IsVisible="{Binding HasUnread}">
+            <Border Classes="badge mention" IsVisible="{Binding Mentioned}" ToolTip.Tip="You were mentioned here">
+              <TextBlock Text="@" />
+            </Border>
+            <Border Classes="badge">
+              <TextBlock Text="{Binding Unread}" />
+            </Border>
+          </StackPanel>
           <TextBlock Grid.Column="3" Classes="ago" Text="{Binding ActivityText}" IsVisible="{Binding !HasUnread}" Margin="4,0,8,0" />
         </Grid>
       </Button>
