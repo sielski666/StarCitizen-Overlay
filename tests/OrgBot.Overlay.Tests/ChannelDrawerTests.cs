@@ -128,4 +128,12 @@ public class ChannelDrawerTests
         Assert.Null(settings.IslandX);
         Assert.Equal("F9", new MainViewModel(settings, _ => { }).HideKeyName);
     }
+
+    [Fact]
+    public void The_overlay_opens_within_its_size_limits()
+    {
+        var settings = new OverlaySettings();
+        Assert.InRange(settings.Width, 340, OverlaySettings.MaxWidth);
+        Assert.InRange(settings.Height, 380, OverlaySettings.MaxHeight);
+    }
 }

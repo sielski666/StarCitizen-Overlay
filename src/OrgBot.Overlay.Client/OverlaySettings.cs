@@ -23,6 +23,9 @@ public sealed class OverlaySettings
 
     public double Height { get; set; } = 620;
 
+    /// <summary>The biggest the overlay can be dragged to: it's a sidekick, not a second Discord.</summary>
+    public const double MaxWidth = 560, MaxHeight = 1340;
+
     /// <summary>Key that switches between "click through to the game" and "use the overlay". Windows virtual-key code.</summary>
     public int ToggleKey { get; set; } = 0x79; // F10
 

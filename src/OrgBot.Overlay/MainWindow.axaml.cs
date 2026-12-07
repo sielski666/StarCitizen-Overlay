@@ -38,8 +38,10 @@ public sealed partial class MainWindow : Window
         DataContext = vm;
 
         Position = new PixelPoint((int)settings.Left, (int)settings.Top);
-        Width = settings.Width;
-        Height = settings.Height;
+        MaxWidth = OverlaySettings.MaxWidth;
+        MaxHeight = OverlaySettings.MaxHeight;
+        Width = Math.Min(settings.Width, OverlaySettings.MaxWidth);
+        Height = Math.Min(settings.Height, OverlaySettings.MaxHeight);
         Opacity = Math.Clamp(settings.Opacity, 0.35, 1);
         MoreGlass.Click += (_, _) => Opacity = Math.Max(0.35, Math.Round(Opacity - 0.1, 2));
         LessGlass.Click += (_, _) => Opacity = Math.Min(1, Math.Round(Opacity + 0.1, 2));
