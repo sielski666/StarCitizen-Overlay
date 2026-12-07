@@ -22,6 +22,8 @@ public sealed partial class MainWindow : Window
     private int _gameCheckCountdown;
     private readonly int _ownProcessId = Environment.ProcessId;
     private PortalWindow? _portal;
+    private IslandWindow? _island;
+    private bool _islandShown;
 
     // For the XAML previewer.
     public MainWindow() : this(new MainViewModel(new OverlaySettings(), _ => { }), new OverlaySettings())
@@ -35,7 +37,6 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
 
-        settings.UpgradeCommsLayout();
         Position = new PixelPoint((int)settings.Left, (int)settings.Top);
         Width = settings.Width;
         Height = settings.Height;
@@ -62,6 +63,13 @@ public sealed partial class MainWindow : Window
 
         vm.MessagesChanged += ScrollToNewest;
         vm.PortalRequested += ShowPortal;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.IsChannelDrawerOpen) && vm.IsChannelDrawerOpen)
+            {
+                Dispatcher.UIThread.Post(() => ChannelSearchBox.Focus(), DispatcherPriority.Background);
+            }
+        };
         _keyPoll.Tick += (_, _) => PollToggleKey();
     }
 
@@ -112,6 +120,7 @@ public sealed partial class MainWindow : Window
     {
         _keyPoll.Stop();
         _portal?.Close();
+        _island?.Close();
         _settings.Left = Position.X;
         _settings.Top = Position.Y;
         _settings.Width = Width;
@@ -154,6 +163,56 @@ public sealed partial class MainWindow : Window
         var front = WindowsOverlay.ForegroundProcessId();
         var gameOrUsInFront = front == _ownProcessId || (front != 0 && IsGame(front));
         ApplyShown(OverlayVisibility.ShouldShow(_hiddenByKey, _settings.AutoHide, _gameRunning, gameOrUsInFront));
+        ApplyIsland(_hiddenByKey && _settings.Island && OverlayVisibility.ShouldShow(false, _settings.AutoHide, _gameRunning, gameOrUsInFront));
+    }
+
+    /// <summary>The island stands in for the overlay while it's hidden with F9 (but not while you're out of the game).</summary>
+    private void ApplyIsland(bool shown)
+    {
+        if (shown == _islandShown)
+        {
+            return;
+        }
+
+        _islandShown = shown;
+        if (shown)
+        {
+            if (_island is null)
+            {
+                _island = new IslandWindow(_vm, _settings);
+                _island.Clicked += () =>
+                {
+                    if (_vm.IslandToast is { } toast)
+                    {
+                        _vm.OpenToastCommand.Execute(toast);
+                    }
+
+                    if (_hiddenByKey)
+                    {
+                        ToggleHidden();
+                    }
+                };
+            }
+
+            _island.Show();
+            _island.Topmost = false;
+            _island.Topmost = true;
+        }
+        else
+        {
+            _island?.Hide();
+        }
+    }
+
+    /// <summary>Turns the island on or off (tray menu).</summary>
+    public bool IslandEnabled
+    {
+        get => _settings.Island;
+        set
+        {
+            _settings.Island = value;
+            SaveSettings();
+        }
     }
 
     /// <summary>Whether the overlay is hidden with F9 (or the tray icon).</summary>
@@ -177,6 +236,7 @@ public sealed partial class MainWindow : Window
         }
 
         _shown = shown;
+        _vm.Away = !shown;
         if (_portal?.TryGetPlatformHandle()?.Handle is { } portalHandle && !WindowsOverlay.SetShown(portalHandle, shown))
         {
             _portal.Opacity = shown ? 1 : 0;

@@ -19,7 +19,7 @@ public sealed class OverlaySettings
 
     public double Top { get; set; } = 120;
 
-    public double Width { get; set; } = CommsDefaultWidth;
+    public double Width { get; set; } = 440;
 
     public double Height { get; set; } = 620;
 
@@ -105,32 +105,24 @@ public sealed class OverlaySettings
 
     public string? LastChannelId { get; set; }
 
-    /// <summary>Show the channel list down the side of Comms (☰ hides it for a narrow overlay).</summary>
-    public bool ChannelRail { get; set; } = true;
+    /// <summary>Channels opened most recently, newest first (the RECENT list in the channel drawer).</summary>
+    public List<string> RecentChannels { get; set; } = [];
 
-    /// <summary>Channel categories folded shut in the channel list.</summary>
+    public const int RecentKept = 5;
+
+    /// <summary>ALL CHANNELS unfolded in the channel drawer.</summary>
+    public bool AllChannelsOpen { get; set; }
+
+    /// <summary>Channel categories folded shut under ALL CHANNELS.</summary>
     public List<string> CollapsedCategories { get; set; } = [];
 
-    /// <summary>The overlay's first-time width: room for the channel list beside the messages.</summary>
-    public const double CommsDefaultWidth = 600;
+    /// <summary>Show the island (a small pill) while the overlay is hidden with F9.</summary>
+    public bool Island { get; set; } = true;
 
-    /// <summary>Which overlay layout the saved size was made under; older (narrower) ones are widened once for the channel list.</summary>
-    public int CommsLayout { get; set; }
+    /// <summary>Where the island was dragged to (its centre-top), or null for the top middle of the main screen.</summary>
+    public double? IslandX { get; set; }
 
-    public const int CurrentCommsLayout = 1;
-
-    /// <summary>Widens a window saved before the channel list existed, once. True if anything changed.</summary>
-    public bool UpgradeCommsLayout()
-    {
-        if (CommsLayout >= CurrentCommsLayout)
-        {
-            return false;
-        }
-
-        CommsLayout = CurrentCommsLayout;
-        Width = Math.Max(Width, CommsDefaultWidth);
-        return true;
-    }
+    public double? IslandY { get; set; }
 
     public List<string> LoudChannels { get; set; } = [];
 

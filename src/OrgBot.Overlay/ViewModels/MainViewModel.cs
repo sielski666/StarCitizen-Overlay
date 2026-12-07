@@ -32,7 +32,6 @@ public sealed partial class MainViewModel : ObservableObject
         _connect = connect ?? LiveFeed.ConnectAsync;
         _serverUrl = settings.ServerUrl;
         State.LoudChannels.UnionWith(settings.LoudChannels);
-        _showChannelRail = settings.ChannelRail;
         Channels.CollectionChanged += (_, _) => RebuildChannelGroups();
         // Signed-in members land on their channels once connected; everyone else starts on the portal.
         _tab = HasPortal && settings.SavedToken is null ? PortalTab : SignInTab;
@@ -71,31 +70,116 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ObservableCollection<ChannelItem> Channels { get; } = [];
 
-    /// <summary>The channel list down the side of Comms, by category.</summary>
+    /// <summary>ALL CHANNELS in the channel drawer, by category.</summary>
     public ObservableCollection<ChannelGroup> ChannelGroups { get; } = [];
 
-    [ObservableProperty]
-    private bool _showChannelRail;
+    /// <summary>UNREAD in the channel drawer: channels with new messages.</summary>
+    public ObservableCollection<ChannelItem> UnreadChannels { get; } = [];
 
-    partial void OnShowChannelRailChanged(bool value)
+    /// <summary>RECENT in the channel drawer: the last few channels opened (not already under UNREAD).</summary>
+    public ObservableCollection<ChannelItem> RecentChannels { get; } = [];
+
+    /// <summary>What the drawer's search box finds.</summary>
+    public ObservableCollection<ChannelItem> SearchResults { get; } = [];
+
+    /// <summary>The channel drawer slid out over the messages.</summary>
+    [ObservableProperty]
+    private bool _isChannelDrawerOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSearching), nameof(IsBrowsing))]
+    private string _channelSearch = "";
+
+    public bool IsSearching => ChannelSearch.Trim().Length > 0;
+
+    public bool IsBrowsing => !IsSearching;
+
+    public bool HasUnreadChannels => UnreadChannels.Count > 0;
+
+    public bool HasRecentChannels => RecentChannels.Count > 0;
+
+    public bool NothingFound => IsSearching && SearchResults.Count == 0;
+
+    public string UnreadTotal => UnreadChannels.Sum(c => c.Unread).ToString();
+
+    public string AllChannelsCount => Channels.Count.ToString();
+
+    /// <summary>ALL CHANNELS unfolded: as left last time, and always when there's nothing under UNREAD or RECENT.</summary>
+    public bool AllChannelsOpen => _settings.AllChannelsOpen || (UnreadChannels.Count == 0 && RecentChannels.Count == 0);
+
+    public string AllChannelsChevron => AllChannelsOpen ? "▾" : "▸";
+
+    [RelayCommand]
+    private void ToggleAllChannels()
     {
-        _settings.ChannelRail = value;
+        _settings.AllChannelsOpen = !AllChannelsOpen;
         _save(_settings);
+        OnPropertyChanged(nameof(AllChannelsOpen));
+        OnPropertyChanged(nameof(AllChannelsChevron));
     }
 
     [RelayCommand]
-    private void ToggleChannelRail() => ShowChannelRail = !ShowChannelRail;
+    private void ToggleChannelDrawer() => IsChannelDrawerOpen = !IsChannelDrawerOpen;
+
+    [RelayCommand]
+    private void CloseChannelDrawer() => IsChannelDrawerOpen = false;
+
+    partial void OnIsChannelDrawerOpenChanged(bool value)
+    {
+        if (!value)
+        {
+            ChannelSearch = "";
+        }
+    }
+
+    partial void OnChannelSearchChanged(string value) => RebuildSearch();
+
+    /// <summary>Enter in the search box opens the first match.</summary>
+    [RelayCommand]
+    private void OpenFirstMatch() => SelectChannel(SearchResults.FirstOrDefault());
 
     [RelayCommand]
     private void SelectChannel(ChannelItem? channel)
     {
-        if (channel is not null)
+        if (channel is null)
         {
-            SelectedChannel = channel;
+            return;
         }
+
+        SelectedChannel = channel;
+        IsChannelDrawerOpen = false;
     }
 
     public string ChannelTitle => SelectedChannel is { } c ? "#" + c.Name : "Pick a channel";
+
+    /// <summary>The overlay is hidden (F9): new messages count as unread even in the open channel, and the island shows them.</summary>
+    public bool Away
+    {
+        get => State.Away;
+        set
+        {
+            if (State.Away == value)
+            {
+                return;
+            }
+
+            State.Away = value;
+            if (!value && SelectedChannel is { } open)
+            {
+                State.Select(open.Id); // back: what came in on the open channel is read now
+                UpdateUnread();
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The newest pop-up, for the island to show while the overlay is hidden. Clears itself after a few seconds.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasIslandToast))]
+    private ToastItem? _islandToast;
+
+    public bool HasIslandToast => IslandToast is not null;
 
     private void RebuildChannelGroups()
     {
@@ -104,6 +188,37 @@ public sealed partial class MainViewModel : ObservableObject
             .GroupBy(c => c.Channel.Category ?? "")
             .Select(g => new ChannelGroup(g.Key, g.ToList(),
                 !collapsed.Contains(g.Key) || g.Any(c => c.IsSelected), OnGroupToggled)));
+        RebuildSections();
+    }
+
+    /// <summary>Refills UNREAD, RECENT and the search results from the channels as they are now.</summary>
+    private void RebuildSections()
+    {
+        var unread = Channels.Where(c => c.Unread > 0).OrderByDescending(c => c.Unread).ToList();
+        UnreadChannels.ReplaceWith(unread);
+        RecentChannels.ReplaceWith(_settings.RecentChannels
+            .Select(id => Channels.FirstOrDefault(c => c.Id == id))
+            .OfType<ChannelItem>()
+            .Where(c => !unread.Contains(c)));
+        OnPropertyChanged(nameof(HasUnreadChannels));
+        OnPropertyChanged(nameof(HasRecentChannels));
+        OnPropertyChanged(nameof(UnreadTotal));
+        OnPropertyChanged(nameof(AllChannelsCount));
+        OnPropertyChanged(nameof(AllChannelsOpen));
+        OnPropertyChanged(nameof(AllChannelsChevron));
+        RebuildSearch();
+    }
+
+    private void RebuildSearch()
+    {
+        var text = ChannelSearch.Trim().TrimStart('#');
+        SearchResults.ReplaceWith(text.Length == 0
+            ? []
+            : Channels.Where(c => c.Name.Contains(text, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(c => c.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(c => c.Unread > 0)
+                .ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase));
+        OnPropertyChanged(nameof(NothingFound));
     }
 
     private void OnGroupToggled(ChannelGroup group)
@@ -160,6 +275,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ModeText))]
     private bool _clickThrough;
+
+    /// <summary>The show/hide key, for the island (e.g. "F9").</summary>
+    public string HideKeyName => KeyName(_settings.HideKey);
 
     public string ModeText => (ClickThrough ? "Click-through" : "Interactive") + $" · {KeyName(_settings.ToggleKey)}  ·  Hide {KeyName(_settings.HideKey)}";
 
@@ -688,9 +806,17 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 group.ToggleCommand.Execute(null); // open the category of the channel being shown
             }
+
+            _settings.RecentChannels.Remove(newValue.Id);
+            _settings.RecentChannels.Insert(0, newValue.Id);
+            if (_settings.RecentChannels.Count > OverlaySettings.RecentKept)
+            {
+                _settings.RecentChannels.RemoveRange(OverlaySettings.RecentKept, _settings.RecentChannels.Count - OverlaySettings.RecentKept);
+            }
         }
 
         OnPropertyChanged(nameof(ChannelTitle));
+        RebuildSections();
     }
 
     partial void OnSelectedChannelChanged(ChannelItem? value)
@@ -819,6 +945,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         UnreadBadge = State.TotalUnread switch { 0 => "", > 99 => "99+", var n => n.ToString() };
+        RebuildSections();
     }
 
     private void UpdateVoice() =>
@@ -922,7 +1049,16 @@ public sealed partial class MainViewModel : ObservableObject
             WindowsOverlay.Ding();
         }
 
-        DispatcherTimer.RunOnce(() => Toasts.Remove(item), TimeSpan.FromSeconds(toast.Important ? 12 : 7));
+        var shownFor = TimeSpan.FromSeconds(toast.Important ? 12 : 7);
+        DispatcherTimer.RunOnce(() => Toasts.Remove(item), shownFor);
+        IslandToast = item;
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (IslandToast == item)
+            {
+                IslandToast = null;
+            }
+        }, shownFor);
     }
 
     private async Task SafeAsync(Func<Task> work)

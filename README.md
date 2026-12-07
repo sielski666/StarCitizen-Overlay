@@ -17,8 +17,10 @@ Members just need `OrgBotOverlay.exe` (one file, no install, .NET not needed). B
 A see-through window that sits on top of Star Citizen, styled like a comms handset, with its tabs in a slim row across
 the top. Run the game in **Borderless** mode, or the game draws over it.
 
-- **Comms:** pick a channel, read it live and reply. Replies appear in Discord under your own name. Unread counts are on
-  the tab, and a pop-up and a chime come when someone @mentions you. Press 🔔 on a channel to get a pop-up for every message.
+- **Comms:** read a channel live and reply. Replies appear in Discord under your own name. ☰, the channel name or
+  **Ctrl+K** slides out the channel drawer: **Unread** first, then **Recent** (your last five), then **All channels** by
+  category, with a search box (type, Enter). Unread counts are on the tab, and a pop-up and a chime come when someone
+  @mentions you. Press 🔔 on a channel to get a pop-up for every message.
 - **Voice:** who is in which voice channel, with mute and deafen. Audio stays in Discord.
 - **Jobs:** open jobs and events, with Join and Leave buttons. *Switched off in the overlay for now*
   (`MainViewModel.JobsTabEnabled`); jobs still work in Discord.
@@ -41,7 +43,9 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
   with **Try again** and **Open in my browser**, and are logged to `%LOCALAPPDATA%\OrgBotOverlay\portal.log`.
 - **F10** switches between *click-through* (the mouse goes to the game) and *interactive* (use the overlay). Drag the
   header to move it, the corner to resize it, and **GLASS − / +** to make it more or less see-through.
-- **F9** hides or shows the whole overlay.
+- **F9** hides or shows the whole overlay. While it's hidden a small **island** stays on screen (top middle at first): it shows the link light and
+  unread count, stretches to show pop-ups, can be dragged anywhere, and a click brings the overlay back. Turn it off with
+  **Island while hidden** in the tray menu.
 - **Updates itself:** a little after it starts (and every 6 hours), the overlay looks for a newer version, downloads it
   in the background and swaps it in. **Update … ready: restart** in the footer (and the tray menu) starts the new
   version; otherwise it's used from the next start. The version is shown in the footer. `AutoUpdate` in `settings.json`

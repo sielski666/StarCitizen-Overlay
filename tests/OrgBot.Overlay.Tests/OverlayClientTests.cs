@@ -48,6 +48,22 @@ public sealed class OverlayClientTests : IDisposable
         Assert.Equal(Changed.None, state.Apply(F(Msg("10", "1", "7", "hi"))).Changed); // duplicate
     }
 
+    [Fact]
+    public void While_the_overlay_is_hidden_the_open_channel_collects_unread_and_loud_pop_ups_too()
+    {
+        var state = NewState();
+        state.LoudChannels.Add("1");
+        state.Away = true;
+        var result = state.Apply(F(Msg("10", "1", "7", "anyone on?")));
+        Assert.Equal(1, state.UnreadIn("1"));
+        Assert.NotNull(result.Toast);
+
+        state.Away = false;
+        state.Select("1"); // back on screen
+        Assert.Equal(0, state.TotalUnread);
+        Assert.Null(state.Apply(F(Msg("11", "1", "7", "o7"))).Toast);
+    }
+
     [Theory]
     [InlineData("@Vex can you fly?", true)]
     [InlineData("@everyone form up", true)]

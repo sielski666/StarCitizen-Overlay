@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:OrgBot.Overlay.ViewModels"
+        x:Class="OrgBot.Overlay.IslandWindow"
+        x:DataType="vm:MainViewModel"
+        Title="OrgBot Overlay (hidden)"
+        Icon="/Assets/AppIcon.ico"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="False"
+        SizeToContent="WidthAndHeight"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent">
+
+  <!-- The island: a small pill that says the overlay is running while it's hidden (F9). It grows to show pop-ups.
+       Drag it anywhere; click it to bring the overlay back. -->
+  <Border Name="Pill" Margin="10" Padding="7,6,12,6" CornerRadius="19" ClipToBounds="True"
+          BorderBrush="#2EFFFFFF" BorderThickness="1" BoxShadow="0 6 20 0 #99000000" Cursor="Hand"
+          ToolTip.Tip="Org Comms is hidden. Click to show it (F9), or drag to move.">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#F5232830" Offset="0" />
+        <GradientStop Color="#F5161A20" Offset="1" />
+      </LinearGradientBrush>
+    </Border.Background>
+    <StackPanel Spacing="6">
+      <StackPanel Orientation="Horizontal" Spacing="9">
+        <Border Classes="logo" Width="22" Height="22" CornerRadius="7">
+          <TextBlock Text="◆" FontSize="10" />
+        </Border>
+        <TextBlock Classes="mono glow" Text="ORG COMMS" FontSize="10.5" FontWeight="Bold" LetterSpacing="1.4" VerticalAlignment="Center" />
+        <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                 Fill="{Binding IsLive, Converter={x:Static vm:Brushes.SignalText}}" ToolTip.Tip="{Binding Status}" />
+        <Border Classes="badge" VerticalAlignment="Center"
+                IsVisible="{Binding UnreadBadge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Text="{Binding UnreadBadge}" />
+        </Border>
+        <TextBlock Classes="mono dim" Text="{Binding HideKeyName}" FontSize="9.5" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <!-- A pop-up while hidden: the island stretches to show it -->
+      <Grid ColumnDefinitions="Auto,*" Width="290" Margin="4,0,0,3" IsVisible="{Binding HasIslandToast}">
+        <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,9,0"
+                 Fill="{Binding IslandToast.Important, Converter={x:Static vm:Brushes.ToastDot}, FallbackValue=Transparent}" />
+        <StackPanel Grid.Column="1" Spacing="1">
+          <TextBlock Text="{Binding IslandToast.Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding IslandToast.Text}" TextWrapping="Wrap" MaxLines="2" Foreground="#B8C6D3" FontSize="12" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>

@@ -30,6 +30,10 @@
       <GradientStop Color="#FF9F43" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="HudCard" Color="#0AFFFFFF" />
+    <LinearGradientBrush x:Key="HudDrawer" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Color="#FF151B21" Offset="0" />
+      <GradientStop Color="#FF0F1419" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="HudStroke" Color="#14FFFFFF" />
     <SolidColorBrush x:Key="HudStrokeHi" Color="#29FFFFFF" />
     <SolidColorBrush x:Key="HudLine" Color="#14FFFFFF" />
@@ -280,11 +284,6 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
   <!-- The channel list down the side of Comms -->
-  <Style Selector="Border.rail">
-    <Setter Property="Background" Value="#24000000" />
-    <Setter Property="BorderBrush" Value="{StaticResource HudLine}" />
-    <Setter Property="BorderThickness" Value="0,0,1,0" />
-  </Style>
   <Style Selector="Button.cathead">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="6,4" />
@@ -362,6 +361,80 @@
   </Style>
   <Style Selector="Button.chan.unread Border.marker">
     <Setter Property="Background" Value="{StaticResource HudAmber}" />
+  </Style>
+
+  <!-- The channel drawer -->
+  <Style Selector="Button.scrim">
+    <Setter Property="Background" Value="#8C04070A" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.scrim:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#8C04070A" />
+  </Style>
+  <Style Selector="Button.scrim:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Button.scrim.open">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+  <Style Selector="Border.drawer">
+    <Setter Property="Width" Value="240" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Background" Value="{StaticResource HudDrawer}" />
+    <Setter Property="BorderBrush" Value="{StaticResource HudStrokeHi}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="BoxShadow" Value="8 0 24 0 #80000000" />
+    <Setter Property="RenderTransform" Value="translateX(-260px)" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.drawer.open">
+    <Setter Property="RenderTransform" Value="translateX(0px)" />
+    <Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+  <Style Selector="TextBox.search">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.1" />
+    <Setter Property="Foreground" Value="#6E8F96" />
+    <Setter Property="Margin" Value="8,8,8,4" />
+  </Style>
+  <Style Selector="TextBlock.section.amber">
+    <Setter Property="Foreground" Value="{StaticResource HudAmber}" />
+  </Style>
+  <Style Selector="Rectangle.rule">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Fill" Value="{StaticResource HudLine}" />
+    <Setter Property="Margin" Value="8,6" />
+  </Style>
+  <Style Selector="Button.title">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.title:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#12FFFFFF" />
   </Style>
 
   <Style Selector="ToggleButton.bell">

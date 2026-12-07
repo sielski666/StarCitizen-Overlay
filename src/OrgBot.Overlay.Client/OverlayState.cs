@@ -92,6 +92,11 @@ public sealed class OverlayState
         }
     }
 
+    /// <summary>The overlay is hidden: new messages count as unread (and loud channels pop up) even in the open channel.</summary>
+    public bool Away { get; set; }
+
+    private bool Reading(string channelId) => !Away && channelId == SelectedChannelId;
+
     public void Select(string? channelId)
     {
         SelectedChannelId = channelId;
@@ -169,7 +174,7 @@ public sealed class OverlayState
         }
 
         var changed = Changed.Messages;
-        if (message.ChannelId != SelectedChannelId && message.AuthorId != Me?.Id)
+        if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id)
         {
             _unread[message.ChannelId] = UnreadIn(message.ChannelId) + 1;
             changed |= Changed.Unread;
@@ -181,7 +186,7 @@ public sealed class OverlayState
         {
             toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, message.ChannelId);
         }
-        else if (LoudChannels.Contains(message.ChannelId) && message.ChannelId != SelectedChannelId && message.AuthorId != Me?.Id)
+        else if (LoudChannels.Contains(message.ChannelId) && !Reading(message.ChannelId) && message.AuthorId != Me?.Id)
         {
             toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), ChannelId: message.ChannelId);
         }

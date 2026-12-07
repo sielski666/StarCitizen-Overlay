@@ -12,6 +12,27 @@
         TransparencyLevelHint="Transparent"
         CanResize="True">
 
+  <Window.Resources>
+    <DataTemplate x:Key="ChannelRow" x:DataType="vm:ChannelItem">
+      <Button Classes="chan" Classes.selected="{Binding IsSelected}" Classes.unread="{Binding HasUnread}"
+              Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectChannelCommand}"
+              CommandParameter="{Binding}" ToolTip.Tip="{Binding Channel.Topic}">
+        <Grid ColumnDefinitions="3,Auto,*,Auto" Height="28">
+          <Border Classes="marker" />
+          <TextBlock Grid.Column="1" Classes="hash" Text="#" Margin="7,0,5,0" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Classes="name" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          <Border Grid.Column="3" Classes="badge" IsVisible="{Binding HasUnread}" Margin="4,0,6,0">
+            <TextBlock Text="{Binding Unread}" />
+          </Border>
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding ToggleChannelDrawerCommand}" />
+  </Window.KeyBindings>
+
   <!-- The device: a rounded bezel (header and footer sit on it) around an inset screen. The margin leaves room for the shadow. -->
   <Border Name="Frame" Margin="10" Background="{StaticResource HudBg}" CornerRadius="16" ClipToBounds="True"
           BorderBrush="#2EFFFFFF" BorderThickness="1" BoxShadow="0 8 26 0 #80000000">
@@ -74,55 +95,22 @@
               </StackPanel>
             </TabItem.Header>
 
-            <Grid Name="CommsRoot" ColumnDefinitions="Auto,*" Margin="0,0,0,0">
-
-              <!-- The channel list, by category. ☰ hides it for a narrow overlay. -->
-              <Border Classes="rail" Width="168" IsVisible="{Binding ShowChannelRail}" Margin="0,0,0,0">
-                <ScrollViewer Padding="6,8,8,10">
-                  <ItemsControl ItemsSource="{Binding ChannelGroups}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:ChannelGroup">
-                        <StackPanel Margin="0,0,0,6">
-                          <Button Classes="cathead" Command="{Binding ToggleCommand}" ToolTip.Tip="Show or fold this category">
-                            <Grid ColumnDefinitions="12,*,Auto">
-                              <TextBlock Text="{Binding Chevron}" VerticalAlignment="Center" />
-                              <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                              <Border Grid.Column="2" Classes="badge" IsVisible="{Binding HasHiddenUnread}" Margin="4,0,0,0">
-                                <TextBlock Text="{Binding Unread}" />
-                              </Border>
-                            </Grid>
-                          </Button>
-                          <ItemsControl ItemsSource="{Binding Channels}" IsVisible="{Binding IsExpanded}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="vm:ChannelItem">
-                                <Button Classes="chan" Classes.selected="{Binding IsSelected}" Classes.unread="{Binding HasUnread}"
-                                        Command="{Binding #CommsRoot.((vm:MainViewModel)DataContext).SelectChannelCommand}"
-                                        CommandParameter="{Binding}" ToolTip.Tip="{Binding Channel.Topic}">
-                                  <Grid ColumnDefinitions="3,Auto,*,Auto" Height="28">
-                                    <Border Classes="marker" />
-                                    <TextBlock Grid.Column="1" Classes="hash" Text="#" Margin="7,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Classes="name" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    <Border Grid.Column="3" Classes="badge" IsVisible="{Binding HasUnread}" Margin="4,0,6,0">
-                                      <TextBlock Text="{Binding Unread}" />
-                                    </Border>
-                                  </Grid>
-                                </Button>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                        </StackPanel>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </ScrollViewer>
-              </Border>
-
-            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="10,8,12,12">
+            <Panel Name="CommsRoot">
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="10,8,12,12">
               <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-                <Button Classes="icon" Content="☰" Command="{Binding ToggleChannelRailCommand}" Padding="8,4" Margin="0,0,6,0"
-                        ToolTip.Tip="Show or hide the channel list" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Classes="mono glow" Text="{Binding ChannelTitle}" FontSize="13.5" FontWeight="SemiBold"
-                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <Button Classes="icon" Content="☰" Command="{Binding ToggleChannelDrawerCommand}" Padding="8,4" Margin="0,0,6,0"
+                        ToolTip.Tip="Channels (Ctrl+K)" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="title" Command="{Binding ToggleChannelDrawerCommand}" ToolTip.Tip="Switch channel (Ctrl+K)">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="mono glow" Text="{Binding ChannelTitle}" FontSize="13.5" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Classes="dim" Text="▾" VerticalAlignment="Center" />
+                    <Border Classes="badge" VerticalAlignment="Center" IsVisible="{Binding HasUnreadChannels}"
+                            ToolTip.Tip="Unread in other channels">
+                      <TextBlock Text="{Binding UnreadTotal}" />
+                    </Border>
+                  </StackPanel>
+                </Button>
                 <ToggleButton Grid.Column="2" Classes="bell" Margin="6,0,0,0" Content="🔔" IsChecked="{Binding IsLoud}"
                               ToolTip.Tip="Pop up on every message in this channel (otherwise only when you're mentioned)" />
               </Grid>
@@ -175,7 +163,76 @@
                         Margin="6,0,0,0" Command="{Binding SendCommand}" ToolTip.Tip="Send (Enter)" />
               </Grid>
             </Grid>
-            </Grid>
+
+              <!-- The channel drawer: slides out over the messages (☰, the channel name, or Ctrl+K). -->
+              <Button Classes="scrim" Classes.open="{Binding IsChannelDrawerOpen}" Command="{Binding CloseChannelDrawerCommand}" />
+              <Border Classes="drawer" Classes.open="{Binding IsChannelDrawerOpen}" Background="{StaticResource HudDrawer}">
+                <Grid RowDefinitions="Auto,Auto,*">
+                  <Grid ColumnDefinitions="*,Auto" Margin="12,10,6,2">
+                    <TextBlock Classes="mono glow" Text="CHANNELS" FontSize="11" FontWeight="Bold" LetterSpacing="1.4" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="icon" Content="✕" Command="{Binding CloseChannelDrawerCommand}" ToolTip.Tip="Close (Esc)" />
+                  </Grid>
+                  <TextBox Grid.Row="1" Name="ChannelSearchBox" Classes="search" Margin="8,4,8,6" Watermark="⌕  Find a channel"
+                           Text="{Binding ChannelSearch}">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding OpenFirstMatchCommand}" />
+                      <KeyBinding Gesture="Escape" Command="{Binding CloseChannelDrawerCommand}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                  <ScrollViewer Grid.Row="2" Padding="4,0,8,10">
+                    <StackPanel>
+                      <!-- Browsing: UNREAD, RECENT, then everything -->
+                      <StackPanel IsVisible="{Binding IsBrowsing}">
+                        <StackPanel IsVisible="{Binding HasUnreadChannels}" Margin="0,0,0,6">
+                          <Grid Classes="section" ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="section" Text="●  UNREAD" />
+                            <TextBlock Grid.Column="1" Classes="section amber" Text="{Binding UnreadTotal}" />
+                          </Grid>
+                          <ItemsControl ItemsSource="{Binding UnreadChannels}" ItemTemplate="{StaticResource ChannelRow}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding HasRecentChannels}" Margin="0,0,0,6">
+                          <TextBlock Classes="section" Text="⟲  RECENT" />
+                          <ItemsControl ItemsSource="{Binding RecentChannels}" ItemTemplate="{StaticResource ChannelRow}" />
+                        </StackPanel>
+                        <Rectangle Classes="rule" />
+                        <Button Classes="cathead" Command="{Binding ToggleAllChannelsCommand}" Margin="0,2,0,0">
+                          <Grid ColumnDefinitions="12,*,Auto">
+                            <TextBlock Text="{Binding AllChannelsChevron}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="ALL CHANNELS" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding AllChannelsCount}" VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                        <ItemsControl ItemsSource="{Binding ChannelGroups}" IsVisible="{Binding AllChannelsOpen}" Margin="6,0,0,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChannelGroup">
+                              <StackPanel Margin="0,0,0,4">
+                                <Rectangle Classes="rule" IsVisible="{Binding IsDivider}" />
+                                <Button Classes="cathead" Command="{Binding ToggleCommand}" IsVisible="{Binding IsHeading}">
+                                  <Grid ColumnDefinitions="12,*,Auto">
+                                    <TextBlock Text="{Binding Chevron}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Border Grid.Column="2" Classes="badge" IsVisible="{Binding HasHiddenUnread}" Margin="4,0,0,0">
+                                      <TextBlock Text="{Binding Unread}" />
+                                    </Border>
+                                  </Grid>
+                                </Button>
+                                <ItemsControl ItemsSource="{Binding Channels}" IsVisible="{Binding ShowChannels}" ItemTemplate="{StaticResource ChannelRow}" />
+                              </StackPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+
+                      <!-- Searching -->
+                      <StackPanel IsVisible="{Binding IsSearching}">
+                        <ItemsControl ItemsSource="{Binding SearchResults}" ItemTemplate="{StaticResource ChannelRow}" />
+                        <TextBlock Classes="dim" Text="No channel by that name." Margin="10,6" IsVisible="{Binding NothingFound}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+            </Panel>
           </TabItem>
 
           <TabItem IsVisible="{Binding HasComms}">

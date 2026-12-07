@@ -82,6 +82,13 @@ public sealed class App : Application
             }
         };
 
+        var island = new NativeMenuItem("Island while hidden") { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = window.IslandEnabled };
+        island.Click += (_, _) =>
+        {
+            window.IslandEnabled = !window.IslandEnabled;
+            island.IsChecked = window.IslandEnabled;
+        };
+
         var quit = new NativeMenuItem("Quit");
         quit.Click += (_, _) => desktop.Shutdown();
 
@@ -89,7 +96,7 @@ public sealed class App : Application
         {
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://OrgBotOverlay/Assets/AppIcon.ico"))),
             ToolTipText = "OrgBot Overlay",
-            Menu = [showHide, portal, update, new NativeMenuItemSeparator(), quit],
+            Menu = [showHide, island, portal, update, new NativeMenuItemSeparator(), quit],
         };
         tray.Clicked += (_, _) => window.ToggleHidden();
         TrayIcon.SetIcons(this, [tray]);

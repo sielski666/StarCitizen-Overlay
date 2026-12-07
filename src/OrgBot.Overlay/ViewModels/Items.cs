@@ -36,6 +36,7 @@ public sealed partial class ChannelGroup : ObservableObject
     {
         Key = category ?? "";
         Name = string.IsNullOrWhiteSpace(category) ? "CHANNELS" : category.ToUpperInvariant();
+        IsDivider = IsDividerName(category);
         Channels = channels;
         _isExpanded = expanded;
         _toggled = toggled;
@@ -54,12 +55,22 @@ public sealed partial class ChannelGroup : ObservableObject
 
     public string Key { get; }
 
+    /// <summary>A "-----" category that servers use as a separator: drawn as a thin line, never folded.</summary>
+    public bool IsDivider { get; }
+
+    public bool IsHeading => !IsDivider;
+
+    public bool ShowChannels => IsExpanded || IsDivider;
+
+    public static bool IsDividerName(string? name) =>
+        !string.IsNullOrWhiteSpace(name) && !name.Any(char.IsLetterOrDigit);
+
     public string Name { get; }
 
     public IReadOnlyList<ChannelItem> Channels { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Chevron), nameof(HasHiddenUnread))]
+    [NotifyPropertyChangedFor(nameof(Chevron), nameof(HasHiddenUnread), nameof(ShowChannels))]
     private bool _isExpanded;
 
     public string Chevron => IsExpanded ? "▾" : "▸";
