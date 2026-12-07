@@ -90,7 +90,11 @@ public sealed class Updater(HttpClient http, Uri feed, Version current, string e
     /// Downloads the new exe and puts it in place of this one (this one is kept as <c>.old</c> until the next start).
     /// Nothing changes unless the whole download arrived and looks like a Windows program.
     /// </summary>
-    public async Task InstallAsync(UpdateInfo update, CancellationToken ct = default)
+    /// <remarks>
+    /// With <paramref name="replaceStaged"/>, an update downloaded earlier is waiting for a restart: the running exe is
+    /// already <c>.old</c>, so the waiting one is simply swapped for the newer download.
+    /// </remarks>
+    public async Task InstallAsync(UpdateInfo update, CancellationToken ct = default, bool replaceStaged = false)
     {
         var folder = Path.GetDirectoryName(exePath) ?? throw new InvalidOperationException("Can't tell where the overlay is.");
         var incoming = exePath + ".new";
@@ -111,6 +115,12 @@ public sealed class Updater(HttpClient http, Uri feed, Version current, string e
             if (length < MinimumSize || (update.Size > 0 && length != update.Size) || !StartsWithMz(incoming))
             {
                 throw new InvalidDataException("The download didn't arrive whole. It will be tried again later.");
+            }
+
+            if (replaceStaged && File.Exists(exePath + ".old"))
+            {
+                File.Move(incoming, exePath, overwrite: true); // the waiting update isn't running: just replace it
+                return;
             }
 
             var old = exePath + ".old";

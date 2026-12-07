@@ -78,6 +78,24 @@ public sealed class UpdaterTests : IDisposable
         Assert.True(File.Exists(exe));
     }
 
+    [Fact]
+    public async Task A_newer_release_replaces_an_update_still_waiting_for_a_restart()
+    {
+        var exe = Path.Combine(_folder, Updater.AssetName);
+        await File.WriteAllTextAsync(exe, "running version");
+        var first = FakeExe((int)Updater.MinimumSize + 10);
+        await new Updater(new HttpClient(new Serve(first)), new Uri("https://example.com/feed"), new Version(1, 0, 0), exe)
+            .InstallAsync(new UpdateInfo(new Version(1, 1, 0), new Uri("https://example.com/OrgBotOverlay.exe"), first.Length, ""));
+
+        var second = FakeExe((int)Updater.MinimumSize + 20);
+        await new Updater(new HttpClient(new Serve(second)), new Uri("https://example.com/feed"), new Version(1, 0, 0), exe)
+            .InstallAsync(new UpdateInfo(new Version(1, 2, 0), new Uri("https://example.com/OrgBotOverlay.exe"), second.Length, ""), replaceStaged: true);
+
+        Assert.Equal(second, await File.ReadAllBytesAsync(exe));                       // the restart runs the newest
+        Assert.Equal("running version", await File.ReadAllTextAsync(exe + ".old")); // the running one is left alone
+        Assert.False(File.Exists(exe + ".new"));
+    }
+
     [Theory]
     [InlineData(1000, true)]  // far too small: an error page, not the app
     [InlineData(0, false)]    // big enough, but not a Windows program

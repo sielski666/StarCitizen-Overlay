@@ -181,6 +181,7 @@ Every version so far, newest first. The overlay installs these on its own; see *
 
 | Version | What changed |
 | --- | --- |
+| 1.3.4 | Updates keep coming while one is waiting for a restart: a newer release replaces the waiting one. Check for updates always says what it found. |
 | 1.3.3 | Scroll bars stay hidden until you scroll or point at them, then fade out, so they no longer sit over the chat. |
 | 1.3.2 | Bigger pop-up card on the island, with a small ✕ to close it. |
 | 1.3.1 | Fix: the overlay could disappear for good after clicking away from the game. |

@@ -817,7 +817,8 @@ public sealed partial class MainViewModel : ObservableObject
             try
             {
                 await Task.Delay(firstDelay ?? TimeSpan.FromSeconds(20), stop.Token);
-                while (!stop.IsCancellationRequested && !await CheckForUpdatesAsync(manual: false, stop.Token))
+                // Keeps looking even once an update is waiting: a newer release replaces it before the restart.
+                while (!stop.IsCancellationRequested && await CheckForUpdatesAsync(manual: false, stop.Token))
                 {
                     await Task.Delay(every ?? UpdateInterval, stop.Token);
                 }
@@ -839,40 +840,59 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void CheckForUpdatesNow() => _ = Task.Run(() => CheckForUpdatesAsync(manual: true, _updates?.Token ?? CancellationToken.None));
 
-    /// <summary>Looks for a new version and downloads it. True once one is ready (or updating can't work here).</summary>
+    /// <summary>The version downloaded and waiting for a restart, if any.</summary>
+    private Version? _staged;
+
+    /// <summary>Looks for a new version and downloads it. False once updating can't work here (stop looking).</summary>
     private async Task<bool> CheckForUpdatesAsync(bool manual, CancellationToken ct)
     {
-        if (_updater is not { } updater || UpdateReady || Interlocked.Exchange(ref _checkingForUpdates, 1) == 1)
+        void Say(string? text) => Avalonia.Threading.Dispatcher.UIThread.Post(() => UpdateText = text);
+        string Waiting() => $"Update {_staged} ready: restart";
+        if (_updater is not { } updater)
         {
-            return UpdateReady;
+            return false;
         }
 
-        void Say(string? text) => Avalonia.Threading.Dispatcher.UIThread.Post(() => UpdateText = text);
+        if (Interlocked.Exchange(ref _checkingForUpdates, 1) == 1)
+        {
+            if (manual && !UpdateReady)
+            {
+                Say("Already checking for updates…");
+            }
+
+            return true;
+        }
+
         try
         {
-            if (manual)
+            if (manual && !UpdateReady)
             {
                 Say("Checking for updates…");
             }
 
-            if (await updater.CheckAsync(ct) is not { } update)
+            if (await updater.CheckAsync(ct) is not { } update || (_staged is { } staged && update.Version <= staged))
             {
                 if (manual)
                 {
-                    Say($"Up to date (v{updater.Current})");
+                    Say(_staged is null ? $"Up to date (v{updater.Current})" : Waiting());
                 }
 
-                return false;
+                return true;
             }
 
-            Say($"Downloading {update.Version}…");
-            await updater.InstallAsync(update, ct);
+            if (!UpdateReady)
+            {
+                Say($"Downloading {update.Version}…");
+            }
+
+            await updater.InstallAsync(update, ct, replaceStaged: _staged is not null);
+            _staged = update.Version;
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
-                UpdateText = $"Update {update.Version} ready: restart";
+                UpdateText = Waiting();
                 UpdateReady = true;
             });
-            return true; // the next one is found after the restart
+            return true;
         }
         catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException
                                       or TaskCanceledException && !ct.IsCancellationRequested)
@@ -880,11 +900,11 @@ public sealed partial class MainViewModel : ObservableObject
             if (e is UnauthorizedAccessException)
             {
                 Say(e.Message);
-                return true; // can't write next to itself: say so once, don't keep trying
+                return false; // can't write next to itself: say so once, don't keep trying
             }
 
-            Say(manual ? "Couldn't reach GitHub to check for updates" : null);
-            return false;
+            Say(UpdateReady ? Waiting() : manual ? "Couldn't reach GitHub to check for updates" : null);
+            return true;
         }
         finally
         {

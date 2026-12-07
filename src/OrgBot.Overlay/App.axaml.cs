@@ -82,7 +82,7 @@ public sealed class App : Application
         update.Click += (_, _) => vm.RestartToUpdateCommand.Execute(null);
         vm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(MainViewModel.UpdateReady))
+            if (e.PropertyName is nameof(MainViewModel.UpdateReady) or nameof(MainViewModel.UpdateText))
             {
                 update.Header = vm.UpdateText;
                 update.IsVisible = vm.UpdateReady;
