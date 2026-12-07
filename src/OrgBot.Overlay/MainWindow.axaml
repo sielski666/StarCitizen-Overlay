@@ -560,20 +560,23 @@
     <!-- Pop-ups: the same island as when the overlay is hidden, hanging from the middle of the top bezel. It drops down
          over the tab row (never the chat) for your POP time, then tucks back in. Click it to open the channel. -->
     <Button Classes="notch" Classes.open="{Binding HasIslandToast}" Classes.important="{Binding IslandToast.Important, FallbackValue=False}"
-            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,46,0,0" Width="340"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,46,0,0" Width="420"
             Command="{Binding OpenToastCommand}" CommandParameter="{Binding IslandToast}"
             ToolTip.Tip="Open the channel">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,10,0"
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <Ellipse Width="9" Height="9" VerticalAlignment="Top" Margin="0,6,11,0"
                  Fill="{Binding IslandToast.Important, Converter={x:Static vm:Brushes.ToastDot}, FallbackValue=Transparent}" />
-        <StackPanel Grid.Column="1" Spacing="1">
-          <TextBlock Text="{Binding IslandToast.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-          <TextBlock Text="{Binding IslandToast.Text, FallbackValue=''}" TextTrimming="CharacterEllipsis"
-                     Foreground="#B8C6D3" FontSize="12" />
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="{Binding IslandToast.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding IslandToast.Text, FallbackValue=''}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                     Foreground="#B8C6D3" FontSize="12.5" LineHeight="17" />
         </StackPanel>
-        <Border Grid.Column="2" Classes="open-chip" VerticalAlignment="Center" Margin="10,0,0,0">
+        <Border Grid.Column="2" Classes="open-chip" VerticalAlignment="Center" Margin="12,0,0,0">
           <TextBlock Text="OPEN" />
         </Border>
+        <!-- ✕: put it away now (it's in the way) without opening the channel -->
+        <Button Grid.Column="3" Classes="dismiss-toast" Content="✕" VerticalAlignment="Top" Margin="8,-2,-4,0"
+                Command="{Binding DismissToastCommand}" ToolTip.Tip="Dismiss" />
       </Grid>
     </Button>
     </Panel>

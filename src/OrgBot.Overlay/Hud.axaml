@@ -570,8 +570,8 @@
     </Setter>
     <Setter Property="BorderBrush" Value="#59FFFFFF" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="20" />
-    <Setter Property="Padding" Value="14,7,10,8" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Padding" Value="16,11,12,12" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="ZIndex" Value="20" />
     <Setter Property="Opacity" Value="0" />
@@ -602,6 +602,25 @@
   </Style>
   <Style Selector="Button.notch:pressed">
     <Setter Property="RenderTransform" Value="scale(0.98)" />
+  </Style>
+  <!-- The ✕ on a pop-up -->
+  <Style Selector="Button.dismiss-toast">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource HudDim}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.dismiss-toast:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#26FFFFFF" />
+  </Style>
+  <Style Selector="Button.dismiss-toast:pointerover">
+    <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Border.open-chip">
     <Setter Property="Background" Value="#1A5CCAD6" />

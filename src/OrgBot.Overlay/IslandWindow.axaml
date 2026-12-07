@@ -109,7 +109,7 @@
       </StackPanel>
 
       <!-- The message, fading in as the island opens up -->
-      <Grid Grid.Row="1" Classes="toast" Classes.shown="{Binding HasIslandToast}" ColumnDefinitions="Auto,*" Margin="4,7,0,0">
+      <Grid Grid.Row="1" Classes="toast" Classes.shown="{Binding HasIslandToast}" ColumnDefinitions="Auto,*,Auto" Margin="4,7,0,0">
         <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,9,0"
                  Fill="{Binding IslandToast.Important, Converter={x:Static vm:Brushes.ToastDot}, FallbackValue=Transparent}" />
         <StackPanel Grid.Column="1" Spacing="1">
@@ -117,6 +117,8 @@
           <TextBlock Text="{Binding IslandToast.Text, FallbackValue=''}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                      Foreground="#B8C6D3" FontSize="12" />
         </StackPanel>
+        <Button Grid.Column="2" Classes="dismiss-toast" Content="✕" VerticalAlignment="Top" Margin="6,-4,-6,0"
+                Command="{Binding DismissToastCommand}" ToolTip.Tip="Dismiss" />
       </Grid>
     </Grid>
   </Border>

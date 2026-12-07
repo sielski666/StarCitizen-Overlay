@@ -1202,6 +1202,17 @@ public sealed partial class MainViewModel : ObservableObject
         });
     }
 
+    /// <summary>✕ on a pop-up: puts it away now, without opening the channel (it stays unread).</summary>
+    [RelayCommand]
+    private void DismissToast()
+    {
+        if (IslandToast is { } toast)
+        {
+            Toasts.Remove(toast);
+            IslandToast = null;
+        }
+    }
+
     [RelayCommand]
     private void OpenToast(ToastItem? toast)
     {
