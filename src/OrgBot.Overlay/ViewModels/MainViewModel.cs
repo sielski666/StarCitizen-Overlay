@@ -1203,9 +1203,19 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenToast(ToastItem toast)
+    private void OpenToast(ToastItem? toast)
     {
+        if (toast is null)
+        {
+            return;
+        }
+
         Toasts.Remove(toast);
+        if (IslandToast == toast)
+        {
+            IslandToast = null;
+        }
+
         if (toast.Toast.ChannelId is { } id && Channels.FirstOrDefault(c => c.Id == id) is { } channel)
         {
             Tab = CommsTab;

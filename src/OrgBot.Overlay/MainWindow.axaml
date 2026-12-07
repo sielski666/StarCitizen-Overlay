@@ -502,28 +502,6 @@
           </TabItem>
         </TabControl>
 
-        <!-- Pop-ups -->
-        <ItemsControl ItemsSource="{Binding Toasts}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,44,12,0" Width="290">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:ToastItem">
-              <Button Padding="0" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                      BorderThickness="0" Background="Transparent" CornerRadius="10"
-                      Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenToastCommand}" CommandParameter="{Binding}">
-                <Border Background="#F51E2129" CornerRadius="10" BorderThickness="1" Padding="12,10"
-                        BorderBrush="{Binding Important, Converter={x:Static vm:Brushes.ToastLine}}" BoxShadow="0 8 24 0 #A6000000">
-                  <Grid ColumnDefinitions="Auto,*">
-                    <Ellipse Width="9" Height="9" VerticalAlignment="Top" Margin="0,5,10,0"
-                             Fill="{Binding Important, Converter={x:Static vm:Brushes.ToastDot}}" />
-                    <StackPanel Grid.Column="1" Spacing="2">
-                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxLines="3" Foreground="#B8C6D3" FontSize="12" />
-                    </StackPanel>
-                  </Grid>
-                </Border>
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
       </Panel>
       </Border>
 
@@ -578,6 +556,26 @@
         </Border>
       </Grid>
     </Grid>
+
+    <!-- Pop-ups: the same island as when the overlay is hidden, hanging from the middle of the top bezel. It drops down
+         over the tab row (never the chat) for your POP time, then tucks back in. Click it to open the channel. -->
+    <Button Classes="notch" Classes.open="{Binding HasIslandToast}" Classes.important="{Binding IslandToast.Important, FallbackValue=False}"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,46,0,0" Width="340"
+            Command="{Binding OpenToastCommand}" CommandParameter="{Binding IslandToast}"
+            ToolTip.Tip="Open the channel">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,10,0"
+                 Fill="{Binding IslandToast.Important, Converter={x:Static vm:Brushes.ToastDot}, FallbackValue=Transparent}" />
+        <StackPanel Grid.Column="1" Spacing="1">
+          <TextBlock Text="{Binding IslandToast.Title, FallbackValue=''}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding IslandToast.Text, FallbackValue=''}" TextTrimming="CharacterEllipsis"
+                     Foreground="#B8C6D3" FontSize="12" />
+        </StackPanel>
+        <Border Grid.Column="2" Classes="open-chip" VerticalAlignment="Center" Margin="10,0,0,0">
+          <TextBlock Text="OPEN" />
+        </Border>
+      </Grid>
+    </Button>
     </Panel>
   </Border>
 </Window>

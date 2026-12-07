@@ -560,6 +560,63 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
+  <!-- The island inside the overlay (pop-ups) -->
+  <Style Selector="Button.notch">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FA1B1F25" Offset="0" />
+        <GradientStop Color="#FA121519" Offset="1" />
+      </LinearGradientBrush>
+    </Setter>
+    <Setter Property="BorderBrush" Value="#59FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="14,7,10,8" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="ZIndex" Value="20" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="RenderTransformOrigin" Value="50%,0%" />
+    <Setter Property="RenderTransform" Value="translateY(-14px) scale(0.86)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.22" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.38" Easing="BackEaseOut" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.3" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.notch /template/ ContentPresenter">
+    <Setter Property="BoxShadow" Value="0 10 28 0 #B3000000" />
+  </Style>
+  <Style Selector="Button.notch.open">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="True" />
+    <Setter Property="RenderTransform" Value="translateY(0px) scale(1)" />
+  </Style>
+  <Style Selector="Button.notch.important">
+    <Setter Property="BorderBrush" Value="#99FFB547" />
+  </Style>
+  <Style Selector="Button.notch:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#FA22272E" />
+  </Style>
+  <Style Selector="Button.notch:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.98)" />
+  </Style>
+  <Style Selector="Border.open-chip">
+    <Setter Property="Background" Value="#1A5CCAD6" />
+    <Setter Property="BorderBrush" Value="#665CCAD6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="7,2" />
+  </Style>
+  <Style Selector="Border.open-chip > TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource HudAccent}" />
+  </Style>
+
   <Style Selector="ProgressBar">
     <Setter Property="Foreground" Value="{StaticResource HudAccentFill}" />
     <Setter Property="Background" Value="#14FFFFFF" />

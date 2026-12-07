@@ -66,7 +66,8 @@ public sealed partial class IslandWindow : Window
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainViewModel.HasIslandToast) or nameof(MainViewModel.IslandToast) or nameof(MainViewModel.UnreadBadge)
-            or nameof(MainViewModel.MentionBadge) or nameof(MainViewModel.IsLive) or nameof(MainViewModel.HideKeyName))
+            or nameof(MainViewModel.MentionBadge) or nameof(MainViewModel.IsLive) or nameof(MainViewModel.HideKeyName)
+            or nameof(MainViewModel.UpdateReady))
         {
             // After the badges have re-rendered.
             Dispatcher.UIThread.Post(FitWidth, DispatcherPriority.Background);

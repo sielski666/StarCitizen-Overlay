@@ -40,6 +40,24 @@
     <Style Selector="Border.island.bump">
       <Setter Property="RenderTransform" Value="scale(1.04)" />
     </Style>
+    <!-- ⬆ on the pill: a new version is downloaded; click to restart into it -->
+    <Style Selector="Button.update">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="#385CCAD6" />
+      <Setter Property="Foreground" Value="#5CCAD6" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.update:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#665CCAD6" />
+    </Style>
     <Style Selector="Grid.toast">
       <Setter Property="Opacity" Value="0" />
       <Setter Property="RenderTransform" Value="translateY(-6px)" />
@@ -83,6 +101,10 @@
                 IsVisible="{Binding UnreadBadge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
           <TextBlock Text="{Binding UnreadBadge}" />
         </Border>
+        <Button Classes="update" IsVisible="{Binding UpdateReady}" Command="{Binding RestartToUpdateCommand}"
+                ToolTip.Tip="{Binding UpdateText}" VerticalAlignment="Center">
+          <Path Data="M5,0 L10,5.5 L6.6,5.5 L6.6,10.5 L3.4,10.5 L3.4,5.5 L0,5.5 Z" Fill="#5CCAD6" />
+        </Button>
         <TextBlock Classes="mono dim" Text="{Binding HideKeyName}" FontSize="9.5" VerticalAlignment="Center" />
       </StackPanel>
 

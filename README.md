@@ -20,7 +20,7 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
 - **Comms:** read a channel live and reply. Replies appear in Discord under your own name. ☰, the channel name or
   **Ctrl+K** slides out the channel drawer: **Unread** first, then **Recent** (channels with the newest messages, with how long ago), then **All channels** by
   category, with a search box (type, Enter). @mentions always pop up (on the island too) with a chime.
-  Press 🔔 on a channel to ring for every new message there (and pop up when you aren't looking at it); other channels are only counted (badges, and the number on the
+  Inside the overlay, pop-ups drop down from the middle of the top bezel as the same island you see while it is hidden. Press 🔔 on a channel to ring for every new message there (and pop up when you aren't looking at it); other channels are only counted (badges, and the number on the
   island, with a red @ count for mentions). Mentions and 🔔 channels have different sounds. The footer (and the tray menu) has SOUND: mute 🔔 channel sounds (mentions still ring), mute ALL, and POP for how long pop-ups stay; the tray also has
   "Mute 🔔 channel sounds" (mentions still ring), "Mute all sounds", and buttons to hear each sound.
 - **Voice:** who is in which voice channel, with mute and deafen. **JOIN** moves you there if you're already in voice
