@@ -27,9 +27,8 @@ public sealed partial class PortalWindow : Window
         Title = settings.PortalName;
         PortalAddress.Text = settings.PortalAddress?.Host ?? "";
         Web.SafeRendering = settings.PortalSafeRendering;
-        Web.Themed = settings.PortalTheme;
+        Web.Themed = true; // always the overlay's look
         Web.Source = settings.PortalAddress;
-        ShowThemeState();
 
         Header.PointerPressed += (_, e) =>
         {
@@ -49,12 +48,6 @@ public sealed partial class PortalWindow : Window
         BackButton.Click += (_, _) => Web.GoBack();
         HomeButton.Click += (_, _) => Web.GoHome();
         ReloadButton.Click += (_, _) => Web.Reload();
-        ThemeButton.Click += (_, _) =>
-        {
-            _settings.PortalTheme = !_settings.PortalTheme;
-            Web.Themed = _settings.PortalTheme;
-            ShowThemeState();
-        };
         BrowserButton.Click += (_, _) => OpenInBrowser();
         FailedBrowserButton.Click += (_, _) => OpenInBrowser();
         RetryButton.Click += (_, _) =>
@@ -174,14 +167,6 @@ public sealed partial class PortalWindow : Window
         ToolTip.SetTip(SafeModeToggle, _settings.PortalSafeRendering
             ? "Safe mode is on (no graphics card). Click to turn it off"
             : "Black or white page? Click for safe mode (draws without the graphics card)");
-    }
-
-    private void ShowThemeState()
-    {
-        ThemeButton.Opacity = _settings.PortalTheme ? 1 : 0.55;
-        ToolTip.SetTip(ThemeButton, _settings.PortalTheme
-            ? "Overlay look is on. Click to see the website's own design"
-            : "Website's own design. Click for the overlay look");
     }
 
     private void ToggleMaximised()
