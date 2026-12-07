@@ -7,10 +7,19 @@ The Windows overlay for the org: Discord comms, voice, jobs and the members port
 The overlay is one Windows program, `OrgBotOverlay.exe`. It signs you in with your Discord account and keeps itself up to date.
 
 1. Download `OrgBotOverlay-win-x64.zip` from the [latest release](https://github.com/sielski666/StarCitizen-Overlay/releases/latest) and unzip it into a folder you own, such as Documents or Desktop. The program updates itself by writing next to its own file, so avoid Program Files.
-2. Run `OrgBotOverlay.exe`. The program isn't code-signed, so Windows SmartScreen may warn you the first time: choose **More info**, then **Run anyway**.
+2. Run `OrgBotOverlay.exe`. Windows may warn you first, because the program isn't signed yet; see **Windows warnings** below.
 3. In the **Bot address** box, enter `starcitizen-discord-orgbot.fly.dev`, then press **Sign in with Discord**. You only need to enter the address once; the overlay remembers it.
 4. Your browser opens Discord's sign-in page. Approve it, then switch back to the overlay: it connects on its own.
 5. You can only sign in if you're a member of the Discord server the bot is in. Anyone else is turned away at sign-in.
+
+### Windows warnings
+
+The overlay isn't code-signed yet. Signing is coming (soon™), but until then Windows treats it as an app from an unknown publisher, and you may see one of two things.
+
+- **A blue "Windows protected your PC" box (SmartScreen).** Click **More info**, then **Run anyway**. Windows may ask again after an update, because each new version is a new, unsigned file.
+- **"Smart App Control blocked an app" (Windows 11).** Smart App Control has no Run anyway button: it blocks unsigned apps outright. The only way past it is to turn it off in **Windows Security → App & browser control → Smart App Control settings**. Be aware that on many Windows 11 builds you can't turn Smart App Control back on afterwards without resetting Windows, so decide whether that's acceptable to you. Once the overlay is signed, this block goes away.
+
+If you'd rather not lower either setting, wait for the signed release.
 
 ### Updates
 
