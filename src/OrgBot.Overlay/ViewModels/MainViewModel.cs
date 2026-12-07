@@ -391,7 +391,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>The chime for mentions and 🔔 channels (tray menu → Chime).</summary>
+    /// <summary>Tray menu → Sounds → Mute all sounds (unticked).</summary>
     public bool Sounds
     {
         get => _settings.Sounds;
@@ -402,6 +402,37 @@ public sealed partial class MainViewModel : ObservableObject
             OnPropertyChanged();
         }
     }
+
+    public bool MentionSound
+    {
+        get => _settings.MentionSound;
+        set
+        {
+            _settings.MentionSound = value;
+            _save(_settings);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool BellSound
+    {
+        get => _settings.BellSound;
+        set
+        {
+            _settings.BellSound = value;
+            _save(_settings);
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// The sound a pop-up makes, if any. Mentions and 🔔 channels each have their own; "Mute 🔔 channel sounds" leaves
+    /// mentions ringing, "Mute all sounds" silences both.
+    /// </summary>
+    public static byte[]? SoundFor(Toast toast, OverlaySettings settings) =>
+        !toast.Important || !settings.Sounds ? null
+        : toast.Mention ? (settings.MentionSound ? Chimes.Mention : null)
+        : settings.BellSound ? Chimes.Bell : null;
 
     [ObservableProperty]
     private string _jobsBadge = "";
@@ -1352,9 +1383,9 @@ public sealed partial class MainViewModel : ObservableObject
             Toasts.RemoveAt(Toasts.Count - 1);
         }
 
-        if (toast.Important && _settings.Sounds)
+        if (SoundFor(toast, _settings) is { } sound)
         {
-            WindowsOverlay.Ding();
+            WindowsOverlay.Play(sound);
         }
 
         var shownFor = TimeSpan.FromSeconds(Math.Clamp(_settings.PopupSeconds, 2, 120));

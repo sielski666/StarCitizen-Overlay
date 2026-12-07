@@ -134,8 +134,14 @@ public sealed class OverlaySettings
 
     public List<string> LoudChannels { get; set; } = [];
 
-    /// <summary>Chime for mentions and 🔔 channels.</summary>
+    /// <summary>Sounds at all (false is "Mute all sounds" in the tray).</summary>
     public bool Sounds { get; set; } = true;
+
+    /// <summary>The two-note ding when someone @mentions you.</summary>
+    public bool MentionSound { get; set; } = true;
+
+    /// <summary>The single note for messages in 🔔 channels.</summary>
+    public bool BellSound { get; set; } = true;
 
     /// <summary>How long a pop-up (and the island's message) stays, in seconds.</summary>
     public int PopupSeconds { get; set; } = DefaultPopupSeconds;

@@ -101,6 +101,40 @@ internal static partial class WindowsOverlay
         }
     }
 
+    private static readonly Dictionary<byte[], IntPtr> SoundCopies = [];
+
+    /// <summary>
+    /// Plays a WAV held in memory without waiting for it. Windows reads the sound while it plays, so each one is copied
+    /// once to memory that never moves (the garbage collector can move a byte[] mid-sound).
+    /// </summary>
+    public static void Play(byte[] wav)
+    {
+        if (!Supported)
+        {
+            return;
+        }
+
+        IntPtr copy;
+        lock (SoundCopies)
+        {
+            if (!SoundCopies.TryGetValue(wav, out copy))
+            {
+                copy = Marshal.AllocHGlobal(wav.Length);
+                Marshal.Copy(wav, 0, copy, wav.Length);
+                SoundCopies[wav] = copy;
+            }
+        }
+
+        if (!PlaySound(copy, IntPtr.Zero, 0x0001 | 0x0002 | 0x0004)) // SND_ASYNC | SND_NODEFAULT | SND_MEMORY
+        {
+            Ding();
+        }
+    }
+
+    [LibraryImport("winmm.dll", EntryPoint = "PlaySoundW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PlaySound(IntPtr sound, IntPtr module, uint flags);
+
     /// <summary>Where the mouse pointer is on screen, in pixels (null where that can't be read).</summary>
     public static (int X, int Y)? CursorPosition() =>
         Supported && GetCursorPos(out var p) ? (p.X, p.Y) : null;

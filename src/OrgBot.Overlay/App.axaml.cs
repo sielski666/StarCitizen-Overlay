@@ -105,12 +105,35 @@ public sealed class App : Application
             popupTime.Menu!.Items.Add(choice);
         }
 
-        var chime = new NativeMenuItem("Chime for mentions and 🔔") { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = vm.Sounds };
-        chime.Click += (_, _) =>
+        // Sounds: two mutes. One silences 🔔 channels but still lets @mentions ring; the other silences everything.
+        // The "play" items let you hear which sound is which.
+        var sounds = new NativeMenuItem("Sounds") { Menu = [] };
+        var muteBell = new NativeMenuItem("Mute 🔔 channel sounds (@ mentions still ring)")
+        {
+            ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = !vm.BellSound,
+        };
+        var muteAll = new NativeMenuItem("Mute all sounds") { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = !vm.Sounds };
+        muteBell.IsEnabled = vm.Sounds;
+        muteBell.Click += (_, _) =>
+        {
+            vm.BellSound = !vm.BellSound;
+            muteBell.IsChecked = !vm.BellSound;
+        };
+        muteAll.Click += (_, _) =>
         {
             vm.Sounds = !vm.Sounds;
-            chime.IsChecked = vm.Sounds;
+            muteAll.IsChecked = !vm.Sounds;
+            muteBell.IsEnabled = vm.Sounds;
         };
+        var playMention = new NativeMenuItem("▶ Play the @ mention sound");
+        playMention.Click += (_, _) => Platform.WindowsOverlay.Play(Chimes.Mention);
+        var playBell = new NativeMenuItem("▶ Play the 🔔 channel sound");
+        playBell.Click += (_, _) => Platform.WindowsOverlay.Play(Chimes.Bell);
+        sounds.Menu!.Items.Add(muteBell);
+        sounds.Menu.Items.Add(muteAll);
+        sounds.Menu.Items.Add(new NativeMenuItemSeparator());
+        sounds.Menu.Items.Add(playMention);
+        sounds.Menu.Items.Add(playBell);
 
         var check = new NativeMenuItem("Check for updates") { IsVisible = vm.CanCheckForUpdates };
         check.Click += (_, _) => vm.CheckForUpdatesNow();
@@ -129,7 +152,7 @@ public sealed class App : Application
         {
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://OrgBotOverlay/Assets/AppIcon.ico"))),
             ToolTipText = "OrgBot Overlay",
-            Menu = [showHide, island, popupTime, chime, portal, check, update, new NativeMenuItemSeparator(), quit],
+            Menu = [showHide, island, popupTime, sounds, portal, check, update, new NativeMenuItemSeparator(), quit],
         };
         tray.Clicked += (_, _) => window.ToggleHidden();
         TrayIcon.SetIcons(this, [tray]);

@@ -22,7 +22,8 @@ public enum Changed
 }
 
 /// <summary>A pop-up for the member. <see cref="Important"/> ones (mentions, level-ups) also play a sound.</summary>
-public sealed record Toast(string Title, string Text, bool Important = false, string? ChannelId = null);
+/// <param name="Mention">It pings you (its own sound), rather than a message in a 🔔 channel.</param>
+public sealed record Toast(string Title, string Text, bool Important = false, string? ChannelId = null, bool Mention = false);
 
 public sealed record FrameResult(Changed Changed, Toast? Toast = null)
 {
@@ -242,7 +243,7 @@ public sealed class OverlayState
         Toast? toast = null;
         if (mentioned)
         {
-            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, message.ChannelId);
+            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, message.ChannelId, Mention: true);
         }
         else if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id && LoudChannels.Contains(message.ChannelId))
         {
