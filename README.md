@@ -121,7 +121,7 @@ There are two soft, built-in sounds: a brighter one for mentions and a gentler o
 The VOICE tab shows who's on comms in each voice channel and lets you move between channels. The overlay doesn't carry audio: you still talk and listen through Discord.
 
 - **WHO'S ON COMMS** lists every voice channel with people in it, their names, and whether they're muted or deafened.
-- **JOIN** moves you straight into that channel if you're already connected to voice somewhere in the server. If you aren't in voice, it opens the channel in Discord so you can connect there. Discord doesn't let bots pull someone into voice who isn't already connected.
+- **JOIN** moves you straight into that channel if you're already connected to voice somewhere in the server. If you aren't in voice, it opens the channel in Discord so you can connect there. **You have to be in a voice channel already before the overlay can move you.** Discord doesn't let any bot connect someone to voice; it can only move people who are already connected. So the first time each session, join any voice channel in the Discord app. From then on, JOIN in the overlay takes you straight to any other channel with no Discord window.
 - **CONNECTED** marks the channel you're in. **LEAVE** next to it disconnects you from voice.
 - JOIN and LEAVE only work if the bot has the **Move Members** permission. Without it, the button shows a note asking an admin to grant it.
 
