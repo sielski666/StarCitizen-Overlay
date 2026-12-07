@@ -1,109 +1,171 @@
-# Star Citizen org overlay
+# OrgBot Overlay – Features & How It Works
 
-The Windows overlay app for the org: org comms, voice, and the ArmorEx Members Portal, in a see-through window on top
-of Star Citizen.
+The Windows overlay for the org: Discord comms, voice, jobs and the members portal, in a see-through window on top of Star Citizen. It talks to the org's Discord bot, [StarCitizen-Discord-OrgBot](https://github.com/sielski666/StarCitizen-Discord-OrgBot).
 
-The Discord bot it talks to lives in its own repository:
-[sielski666/StarCitizen-Discord-OrgBot](https://github.com/sielski666/StarCitizen-Discord-OrgBot). The **Portal** tab works
-without the bot; comms, voice and the rest need a member signed in to the bot.
+## Getting started
 
-**New here? Read the [features guide](docs/FEATURES.md)** for setup, sign-in and how every feature works.
+The overlay is one Windows program, `OrgBotOverlay.exe`. It signs you in with your Discord account and keeps itself up to date.
 
-## Download
+1. Download `OrgBotOverlay-win-x64.zip` from the [latest release](https://github.com/sielski666/StarCitizen-Overlay/releases/latest) and unzip it into a folder you own, such as Documents or Desktop. The program updates itself by writing next to its own file, so avoid Program Files.
+2. Run `OrgBotOverlay.exe`. The program isn't code-signed, so Windows SmartScreen may warn you the first time: choose **More info**, then **Run anyway**.
+3. In the **Bot address** box, enter `starcitizen-discord-orgbot.fly.dev`, then press **Sign in with Discord**. You only need to enter the address once; the overlay remembers it.
+4. Your browser opens Discord's sign-in page. Approve it, then switch back to the overlay: it connects on its own.
+5. You can only sign in if you're a member of the Discord server the bot is in. Anyone else is turned away at sign-in.
 
-Members just need `OrgBotOverlay.exe` (one file, no install, .NET not needed). Get it from the
-[latest release](https://github.com/sielski666/StarCitizen-Overlay/releases/latest), unzip it into a folder you own, run
-it, and sign in with the bot address `starcitizen-discord-orgbot.fly.dev`. It keeps itself up to date.
+### Updates
 
-## What it does
+- The overlay checks for a new version 20 seconds after it starts, then every 30 minutes, and downloads it in the background.
+- When it's ready, the footer shows **Update x.y.z ready: restart**, the tray menu has the same item, and the hidden island shows a cyan arrow. Click any of them to restart into the new version.
+- To check straight away, right-click the tray icon and choose **Check for updates**. The footer reports "Up to date", "Downloading…" or a problem.
 
-A see-through window that sits on top of Star Citizen, styled like a comms handset, with its tabs in a slim row across
-the top. Run the game in **Borderless** mode, or the game draws over it.
+## The overlay at a glance
 
-- **Comms:** read a channel live and reply. Replies appear in Discord under your own name. ☰, the channel name or
-  **Ctrl+K** slides out the channel drawer: **Unread** first, then **Recent** (channels with the newest messages, with how long ago), then **All channels** by
-  category, with a search box (type, Enter). @mentions always pop up (on the island too) with a chime.
-  Inside the overlay, pop-ups drop down from the middle of the top bezel as the same island you see while it is hidden. Press 🔔 on a channel to ring for every new message there (and pop up when you aren't looking at it); other channels are only counted (badges, and the number on the
-  island, with a red @ count for mentions). Mentions and 🔔 channels have different sounds. The footer (and the tray menu) has SOUND: mute 🔔 channel sounds (mentions still ring), mute ALL, and POP for how long pop-ups stay; the tray also has
-  "Mute 🔔 channel sounds" (mentions still ring), "Mute all sounds", and buttons to hear each sound.
-- **Voice:** who is in which voice channel, with mute and deafen. **JOIN** moves you there if you're already in voice
-  (the bot needs **Move Members**), otherwise it opens the channel in your Discord app. Audio stays in Discord.
-- **Jobs:** open jobs and events, with Join and Leave buttons. *Switched off in the overlay for now*
-  (`MainViewModel.JobsTabEnabled`); jobs still work in Discord.
-- **Me:** your level and progress, Org Credits, reputation, IOUs owed to you, stocks, and the org treasury. *Switched off
-  in the overlay for now* (`MainViewModel.MeTabEnabled`). **⏻** in the header signs out.
-- **Portal:** the org's members website (the [ArmorEx Members Portal](https://armorex.org/members/) by default) in its own
-  window on top of the game, sized to the website's width and most of the screen's height the first time (then wherever you leave it; **▢** or a
-  double-click on its title bar fills the screen). It **works without the bot**: no sign-in to the overlay, just **Login with Discord** on the
-  site, which is remembered next time. It uses Microsoft Edge WebView2, which is built into Windows 10 and 11, and
-  **Open in my browser** is always there as a fallback. Change `PortalName` and `PortalUrl` in `settings.json` for
-  another site (https only), or empty `PortalUrl` to hide the tab. The portal window hides with F9 and auto-hide.
-  The whole site is forced into **the overlay's look**: the page sits in the overlay's inset screen with teal corner
-  brackets, menus look like the overlay's tabs, small headings are mono labels, and cards, buttons, inputs, tables and
-  pop-ups use the overlay's colours (`Platform/PortalTheme.css`, which also sets the members portal app's own colour
-  settings). `Platform/PortalTheme.js` then recolours anything the site's scripts colour in, including pages that load
-  after you log in: white and grey panels go dark, blue and purple go teal, dark text goes light. Only inside the portal
-  window and only on the portal's own site: Discord's login pages and the real website are untouched. **◐** in the portal's title bar switches to the website's own design and
-  back (remembered as `PortalTheme` in `settings.json`). If the page stays black or white, **⚠** switches to safe
-  mode (WebView2 without the graphics card, `PortalSafeRendering`) and reopens the portal. Problems show in the window
-  with **Try again** and **Open in my browser**, and are logged to `%LOCALAPPDATA%\OrgBotOverlay\portal.log`.
-- **F10** switches between *click-through* (the mouse goes to the game) and *interactive* (use the overlay). Drag the
-  header to move it, the corner to resize it, and **GLASS − / +** to make it more or less see-through.
-- **F9** hides or shows the whole overlay. While it's hidden a small **island** stays on screen (top middle at first): it shows the link light and
-  unread count, grows into a card for every new message as it comes in, can be dragged anywhere, and a click brings the overlay back. Turn it off with
-  **Island while hidden** in the tray menu.
-- **Updates itself:** a little after it starts (and every 6 hours), the overlay looks for a newer version, downloads it
-  in the background and swaps it in. **Update … ready: restart** in the footer (and the tray menu) starts the new
-  version; otherwise it's used from the next start. The version is shown in the footer. `AutoUpdate` in `settings.json`
-  switches this off. Keep the exe in a folder of your own (for example `C:\OrgBotOverlay`), not in Program Files, so it
-  can replace itself.
-- **Tray icon:** while the overlay runs, its icon sits in the system tray (by the clock). Click it to hide or show the
-  overlay, like F9; right-click for **Members Portal** and **Quit**. The app has its own icon in the taskbar and Alt-Tab too.
-- **Auto-hide:** while Star Citizen is running, the overlay hides when you alt-tab to another program and comes back when
-  you return to the game. When the game isn't running it stays on the desktop. The keys (`ToggleKey`, `HideKey`, as
-  Windows virtual-key codes), `AutoHide` and `GameProcess` can be changed in `settings.json`.
-- The game must be in **Borderless** (or Windowed) mode. In exclusive Fullscreen nothing can draw on top of it.
-- Tabs for features the org has switched off are hidden, and appear as soon as an admin switches them on.
+The overlay is a see-through panel that sits over Star Citizen. By default it shows only while the game is running and in front, so it stays out of the way the rest of the time.
 
-**Sign-in:** enter the bot's address and press **Sign in with Discord**. The browser opens, you approve, and the overlay
-remembers you for 7 days. If something goes wrong in the browser, the overlay shows why, and **Try again** (or
-**Cancel sign-in**) works straight away: no need to restart the overlay. The token is stored encrypted for your Windows user, in `%APPDATA%\OrgBotOverlay\settings.json`.
-For sign-in to work, the bot needs `Auth:ClientId`, `Auth:ClientSecret` and `Auth:RedirectUri` set, and it must be reachable
-from members' PCs (`Urls`, normally behind HTTPS). Step by step: the bot's repository, [StarCitizen-Discord-OrgBot](https://github.com/sielski666/StarCitizen-Discord-OrgBot) (`docs/START-HERE.md`, `docs/FLY.md`).
+| Control | What it does |
+| --- | --- |
+| F9 | Hides or shows the overlay. If the overlay is off screen for any reason, F9 brings it back. |
+| F10 | Switches between click-through mode (clicks go to the game) and interactive mode (you can click and type in the overlay). |
+| Tray icon | Right-click for settings: pop-up time, sounds and mutes, auto-hide, check for updates, sign out and quit. |
+| Island | A small pill at the top of the screen that shows while the overlay is hidden. Click it to bring the overlay back. |
 
+### How it decides when to show
 
-## Build
+- **Auto-hide** (on by default): the overlay hides when you switch away from Star Citizen and comes back when the game is in front again.
+- If you press F9 to show the overlay while the game isn't in front, it stays up until you hide it again. Clicking elsewhere no longer makes it vanish for good.
+- When the overlay is hidden, the island takes over: it shows unread and mention counts, update notices and pop-up notifications.
 
-```powershell
-.\publish.ps1            # makes out\OrgBotOverlay.exe and OrgBotOverlay-win-x64.zip
-```
+### Tabs
 
-```bash
-./publish.sh             # the same from Linux or macOS (cross-builds the Windows exe)
-```
+The top of the panel has tabs for COMMS, VOICE, JOBS, ME and PORTAL. Comms is where you'll spend most of your time; the other tabs are covered further down.
 
-That makes one `OrgBotOverlay.exe` that runs without .NET installed. Everything that isn't drawing (the API client,
-sign-in, the live feed with automatic reconnects, and the overlay's state) lives in `src/OrgBot.Overlay.Client`.
+## Comms: reading and sending messages
 
-## Releasing a new version
+The Comms tab lets you read and post in your org's Discord text channels without leaving the game. Messages go both ways: anything said in Discord appears here, and anything you send from here appears in Discord under your name.
 
-On GitHub: **Actions** → **Overlay - release** → **Run workflow**, type the version (for example `1.0.1`, higher than
-the last one) → **Run workflow**. Or push a tag: `git tag v1.0.1 && git push origin v1.0.1`.
+### Picking a channel
 
-The workflow tests and builds `OrgBotOverlay.exe` with that version number and publishes it as
-a GitHub Release. Running overlays pick it up within 6 hours, or on their next start. Members' overlays can only read
-releases of a **public** repository.
+Open the channel drawer on the left of the Comms tab. It has three lists:
 
-## Layout
+| List | Shows |
+| --- | --- |
+| UNREAD | Channels with messages you haven't seen yet, busiest first. |
+| RECENT | Channels you've opened lately. Clear one with its ✕, or the whole list with CLEAR. |
+| ALL | Every text channel you can see in Discord, grouped by category. |
 
-| Folder | What |
-|---|---|
-| `src/OrgBot.Overlay` | The Avalonia app: windows, views, the portal window and its theme (`Platform/PortalTheme.css`, `.js`) |
-| `src/OrgBot.Overlay.Client` | The bot's API, sign-in, live feed, settings and the overlay's state (no UI) |
-| `tests/OrgBot.Overlay.Tests` | Tests for the client, settings, and the portal theme |
+Type in the search box at the top to filter by name. **Ctrl+K** jumps straight to the search box from anywhere in the overlay.
 
-## Tests
+### Badges
 
-```bash
-dotnet test
-```
+- A grey number next to a channel is its unread count.
+- A red **@N** means someone mentioned you (or a role you have, or @everyone) in that channel. The island shows the same red count across all channels.
+- Opening a channel clears both.
+
+### Sending
+
+- Make sure the overlay is interactive (F10), click the message box at the bottom, type, and press Enter.
+- Your message is posted through the bot, but Discord and the overlay both show it as coming from you, with your name and avatar.
+- You can only post where you're allowed to post in Discord. The bot checks your real permissions for every channel.
+
+### Mentioning someone
+
+Type **@** followed by the start of a name. A list of matching members in that channel pops up; prefix matches come first. Use the arrow keys and Enter or Tab to pick one, or click it. Esc closes the list. The name turns into a real Discord mention when the message is sent, so the person gets pinged in Discord and in their own overlay.
+
+## Notifications: the island, the bell and sounds
+
+The overlay only interrupts you for things that matter: mentions always pop up, bell channels make a sound, and everything else is just counted.
+
+### The island
+
+The island is the pill at the top centre of the screen. While the overlay is hidden it shows your unread count, your red @ mention count, and a cyan arrow when an update is ready. When a notification arrives it drops a larger card below the notch with the sender, the channel and the message. Click the card (or its OPEN chip) to jump straight to that channel; click its small ✕ to dismiss it if it's in the way.
+
+### What happens when a message arrives
+
+| Message | Pop-up card | Sound | Counted |
+| --- | --- | --- | --- |
+| Mentions you, a role you have, or @everyone | Yes | Mention sound | Unread + red @ |
+| In a channel with the bell on | Yes, unless you're already reading that channel | Bell sound | Unread |
+| In a bell channel you're reading right now | No | Bell sound | No |
+| Any other channel | No | No | Unread |
+| Sent by you from the overlay | No | No | No |
+| Sent by you from Discord | No | No | Unread |
+
+Your own mentions of yourself count too, which is handy for testing on your own.
+
+### The bell
+
+Each channel in the drawer has a bell. Turn it on for channels you always want to hear about, such as ops or alerts. It's stored on your PC, so each member chooses their own.
+
+### Pop-up time
+
+The **POP** button in the footer (also in the tray menu) sets how long a card stays up: 5, 8, 12, 20 or 30 seconds. The default is 8.
+
+### Sounds and muting
+
+There are two soft, built-in sounds: a brighter one for mentions and a gentler one for bell channels. You can play each from the tray menu to hear them. The footer's SOUND controls, and the tray, offer two mutes:
+
+- **Mute bell sounds**: bell channels go quiet, but mentions still ring.
+- **Mute all**: no sounds at all. Pop-ups and counts still work.
+
+## Voice
+
+The VOICE tab shows who's on comms in each voice channel and lets you move between channels. The overlay doesn't carry audio: you still talk and listen through Discord.
+
+- **WHO'S ON COMMS** lists every voice channel with people in it, their names, and whether they're muted or deafened.
+- **JOIN** moves you straight into that channel if you're already connected to voice somewhere in the server. If you aren't in voice, it opens the channel in Discord so you can connect there. Discord doesn't let bots pull someone into voice who isn't already connected.
+- **CONNECTED** marks the channel you're in. **LEAVE** next to it disconnects you from voice.
+- JOIN and LEAVE only work if the bot has the **Move Members** permission. Without it, the button shows a note asking an admin to grant it.
+
+## Jobs, ME and Portal
+
+The remaining tabs show org activity and your own standing. They appear only when your org has switched the matching features on in the bot.
+
+| Tab | What it shows |
+| --- | --- |
+| JOBS | Open jobs and events posted from the Org Menu in Discord, with reward, crew size, time and any requirement. Press the button on a card to sign up, or to drop out if you're already on it. A badge on the tab counts open jobs. |
+| ME | Your rank, plus your credits, treasury, IOUs and stocks if your org uses them. Sign out is here too. |
+| PORTAL | Opens your org's members website in its own window on top of the game, or in your normal browser. It works even without signing in to the bot. F9 hides it along with the overlay. |
+
+Everything here stays in step with Discord: a job posted or filled in Discord updates in the overlay within moments.
+
+## For admins: how it fits together
+
+The overlay talks only to your org's bot, The Operator; the bot talks to Discord. Members never need a Discord bot token or any special Discord setup, just a Discord account in your server.
+
+### How messages flow
+
+- **Discord to overlay:** the bot watches the server and pushes each new message to every connected overlay, along with who it mentions. Each overlay then decides on its own whether to pop up, ring or just count.
+- **Overlay to Discord:** the bot posts the message through a channel webhook named after the member, with their avatar, and remembers who really sent it. That way it reads as theirs in Discord and in other overlays.
+- **Permissions:** for every channel and every action, the bot checks the member's real Discord permissions. The overlay never shows or posts anywhere the member couldn't in Discord.
+
+### Permissions the bot needs
+
+| Permission | Used for |
+| --- | --- |
+| View Channels, Read Message History | Listing channels and loading recent messages. |
+| Send Messages | Posting jobs and bot messages. |
+| Manage Webhooks | Posting overlay messages under the member's name. |
+| Connect | Seeing voice channels. |
+| Move Members | The JOIN and LEAVE buttons on the VOICE tab. |
+
+The bot's setup health check lists anything missing, including Move Members.
+
+## Troubleshooting
+
+Most problems come down to the overlay being hidden, the game's display mode, or a missing bot permission.
+
+| Problem | Fix |
+| --- | --- |
+| The overlay has disappeared | Press F9, click the island at the top of the screen, or right-click the tray icon and show it. |
+| The overlay doesn't show over the game | Run Star Citizen in Borderless mode. Overlays can't draw over exclusive fullscreen. |
+| I can't click or type in the overlay | Press F10 to switch to interactive mode. Press it again to give clicks back to the game. |
+| No update has arrived | Right-click the tray icon and choose Check for updates. If the overlay is in Program Files, move it to a folder you own. |
+| JOIN only opens Discord | You aren't connected to voice yet: join any voice channel in Discord first. If you are, the bot is missing Move Members. |
+| No pop-up for a message | Only mentions and bell channels pop up; other channels are counted. Check the bell on that channel, and that you aren't already reading it. |
+| No sound | Check the SOUND controls in the footer for Mute bell sounds or Mute all, and your Windows volume. |
+| Can't post in a channel | You don't have Send Messages there in Discord, or the bot is missing Manage Webhooks. |
+| Testing on your own | Mention yourself from Discord: it pops up and rings. Messages you send from the overlay stay quiet on purpose. |
+
+## For developers
+
+Building, releasing and the code layout are in [docs/DEVELOPING.md](docs/DEVELOPING.md).
