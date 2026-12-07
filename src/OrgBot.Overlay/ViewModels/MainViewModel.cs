@@ -379,7 +379,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _mentionBadge = "";
 
-    /// <summary>How long pop-ups stay (tray menu → Pop-up time).</summary>
+    /// <summary>How long pop-ups stay (footer POP button, or tray menu → Pop-up time).</summary>
     public int PopupSeconds
     {
         get => _settings.PopupSeconds;
@@ -388,10 +388,21 @@ public sealed partial class MainViewModel : ObservableObject
             _settings.PopupSeconds = Math.Clamp(value, 2, 120);
             _save(_settings);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(PopupText));
         }
     }
 
-    /// <summary>Tray menu → Sounds → Mute all sounds (unticked).</summary>
+    public string PopupText => $"{PopupSeconds}s";
+
+    /// <summary>The footer's POP button: the next choice (5, 8, 12, 20, 30 seconds, then round again).</summary>
+    [RelayCommand]
+    private void NextPopupTime()
+    {
+        var choices = OverlaySettings.PopupChoices;
+        PopupSeconds = choices.FirstOrDefault(c => c > PopupSeconds, choices[0]);
+    }
+
+    /// <summary>Sounds at all; unticked is "Mute all sounds".</summary>
     public bool Sounds
     {
         get => _settings.Sounds;
@@ -400,6 +411,7 @@ public sealed partial class MainViewModel : ObservableObject
             _settings.Sounds = value;
             _save(_settings);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(MuteAllSounds));
         }
     }
 
@@ -422,7 +434,22 @@ public sealed partial class MainViewModel : ObservableObject
             _settings.BellSound = value;
             _save(_settings);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(MuteBellSounds));
         }
+    }
+
+    /// <summary>Footer 🔔 mute: silences 🔔 channels; @mentions still ring.</summary>
+    public bool MuteBellSounds
+    {
+        get => !BellSound;
+        set => BellSound = !value;
+    }
+
+    /// <summary>Footer ALL mute: silences everything, mentions included.</summary>
+    public bool MuteAllSounds
+    {
+        get => !Sounds;
+        set => Sounds = !value;
     }
 
     /// <summary>

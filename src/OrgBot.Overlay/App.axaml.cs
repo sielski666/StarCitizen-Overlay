@@ -125,6 +125,28 @@ public sealed class App : Application
             muteAll.IsChecked = !vm.Sounds;
             muteBell.IsEnabled = vm.Sounds;
         };
+        // The footer has the same switches: keep the tray's ticks in step with them.
+        vm.PropertyChanged += (_, e) =>
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(MainViewModel.Sounds):
+                    muteAll.IsChecked = !vm.Sounds;
+                    muteBell.IsEnabled = vm.Sounds;
+                    break;
+                case nameof(MainViewModel.BellSound):
+                    muteBell.IsChecked = !vm.BellSound;
+                    break;
+                case nameof(MainViewModel.PopupSeconds):
+                    foreach (var item in popupTime.Menu!.Items.OfType<NativeMenuItem>())
+                    {
+                        item.IsChecked = item.Header == $"{vm.PopupSeconds} seconds";
+                    }
+
+                    break;
+            }
+        };
+
         var playMention = new NativeMenuItem("▶ Play the @ mention sound");
         playMention.Click += (_, _) => Platform.WindowsOverlay.Play(Chimes.Mention);
         var playBell = new NativeMenuItem("▶ Play the 🔔 channel sound");

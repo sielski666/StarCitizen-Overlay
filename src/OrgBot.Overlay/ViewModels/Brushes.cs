@@ -15,6 +15,9 @@ public static class Brushes
     private static readonly IBrush Line = Brush.Parse("#14FFFFFF");
     private static readonly IBrush Text = Brush.Parse("#ECEEF2");
 
+    /// <summary>A mute toggle's label: MUTED when on, ON when the sound plays.</summary>
+    public static readonly IValueConverter OnOff = new FuncValueConverter<bool, string>(muted => muted ? "MUTED" : "ON");
+
     public static readonly IValueConverter MentionLine = new FuncValueConverter<bool, IBrush>(m => m ? AmberLine : Avalonia.Media.Brushes.Transparent);
 
     public static readonly IValueConverter MentionFill = new FuncValueConverter<bool, IBrush>(m => m ? AmberFill : Avalonia.Media.Brushes.Transparent);

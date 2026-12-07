@@ -522,6 +522,34 @@
     <Setter Property="Background" Value="#2E4FC3D1" />
     <Setter Property="Foreground" Value="{StaticResource HudAccent}" />
   </Style>
+  <!-- Footer mute toggles: dim when sound is on, red with "MUTED" when muted -->
+  <Style Selector="ToggleButton.mute">
+    <Setter Property="Background" Value="#0DFFFFFF" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource HudDim}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton.mute:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1AFFFFFF" />
+  </Style>
+  <Style Selector="ToggleButton.mute:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="#33FF6B81" />
+  </Style>
+  <Style Selector="ToggleButton.mute:checked">
+    <Setter Property="Foreground" Value="{StaticResource HudBad}" />
+  </Style>
+  <Style Selector="ToggleButton.mute:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+  <Style Selector="ToggleButton.mute TextBlock.state">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
   <Style Selector="ProgressBar">
     <Setter Property="Foreground" Value="{StaticResource HudAccentFill}" />
     <Setter Property="Background" Value="#14FFFFFF" />

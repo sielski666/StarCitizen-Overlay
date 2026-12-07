@@ -524,14 +524,15 @@
       </Border>
 
       <!-- Footer: mode, glass, resize grip -->
-      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" Margin="12,0,6,8" Height="26">
+      <!-- Footer, two rows: mode and version; then sounds, glass and the resize grip -->
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="26,26" RowSpacing="4" Margin="12,0,6,8">
         <Border Classes="pill" ToolTip.Tip="Press the key to switch between the game and the overlay">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Ellipse Width="6" Height="6" Fill="{Binding ClickThrough, Converter={x:Static vm:Brushes.ModeDot}}" />
             <TextBlock Text="{Binding ModeText}" Foreground="{StaticResource HudDim}" />
           </StackPanel>
         </Border>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0">
+        <StackPanel Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0">
           <Button Classes="link" FontSize="11" Padding="4,0" Content="{Binding UpdateText}" Command="{Binding RestartToUpdateCommand}"
                   IsVisible="{Binding UpdateReady}" ToolTip.Tip="A new version of the overlay is downloaded. Restart to use it." />
           <TextBlock Classes="amber" FontSize="10.5" TextTrimming="CharacterEllipsis" Text="{Binding UpdateText}" VerticalAlignment="Center"
@@ -539,12 +540,36 @@
           <TextBlock Classes="mono dim" FontSize="10" Text="{Binding VersionText}" VerticalAlignment="Center" Margin="6,0,0,0"
                      IsVisible="{Binding !UpdateReady}" />
         </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0" ToolTip.Tip="How see-through the overlay is">
+        <!-- Sounds: mute 🔔 channels (mentions still ring), mute everything, and how long pop-ups stay -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Classes="mono dim" FontSize="10" Text="SOUND" VerticalAlignment="Center" Margin="0,0,2,0" />
+          <ToggleButton Classes="mute" IsChecked="{Binding MuteBellSounds}" IsEnabled="{Binding Sounds}"
+                        ToolTip.Tip="Mute 🔔 channel sounds. @mentions still ring.">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <TextBlock Text="🔔" FontSize="10" />
+              <TextBlock Classes="state" Text="{Binding MuteBellSounds, Converter={x:Static vm:Brushes.OnOff}}" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton Classes="mute" IsChecked="{Binding MuteAllSounds}" ToolTip.Tip="Mute all sounds, @mentions included.">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <TextBlock Text="ALL" FontSize="9.5" FontWeight="Bold" />
+              <TextBlock Classes="state" Text="{Binding MuteAllSounds, Converter={x:Static vm:Brushes.OnOff}}" />
+            </StackPanel>
+          </ToggleButton>
+          <Button Classes="icon" Padding="6,1" Command="{Binding NextPopupTimeCommand}"
+                  ToolTip.Tip="How long pop-ups stay. Click to change.">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <TextBlock Classes="mono dim" FontSize="9.5" Text="POP" VerticalAlignment="Center" />
+              <TextBlock Classes="mono" FontSize="10" Text="{Binding PopupText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" ToolTip.Tip="How see-through the overlay is">
           <TextBlock Classes="mono dim" FontSize="10" Text="GLASS" VerticalAlignment="Center" Margin="0,0,2,0" />
           <Button Classes="icon" Name="MoreGlass" Content="−" Padding="7,1" />
           <Button Classes="icon" Name="LessGlass" Content="+" Padding="7,1" />
         </StackPanel>
-        <Border Grid.Column="3" Name="ResizeGrip" Width="18" Background="Transparent" Cursor="BottomRightCorner">
+        <Border Grid.Row="1" Grid.Column="3" Name="ResizeGrip" Width="18" Background="Transparent" Cursor="BottomRightCorner">
           <TextBlock Text="⋰" FontSize="12" Foreground="{StaticResource HudDim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
       </Grid>
