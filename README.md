@@ -1,0 +1,82 @@
+# Star Citizen org overlay
+
+The Windows overlay app for the org: org comms, voice, and the ArmorEx Members Portal, in a see-through window on top
+of Star Citizen.
+
+The Discord bot it talks to lives in its own repository:
+[sielski666/StarCitizen-Discord-OrgBot](https://github.com/sielski666/StarCitizen-Discord-OrgBot). The **Portal** tab works
+without the bot; comms, voice and the rest need a member signed in to the bot.
+
+## Download
+
+Members just need `OrgBotOverlay.exe` (one file, no install, .NET not needed). Build it with `publish.ps1` (Windows) or
+`publish.sh`, below, and share the zip.
+
+## What it does
+
+A see-through window that sits on top of Star Citizen, styled like a comms handset, with its tabs in a slim row across
+the top. Run the game in **Borderless** mode, or the game draws over it.
+
+- **Comms:** pick a channel, read it live and reply. Replies appear in Discord under your own name. Unread counts are on
+  the tab, and a pop-up and a chime come when someone @mentions you. Press 🔔 on a channel to get a pop-up for every message.
+- **Voice:** who is in which voice channel, with mute and deafen. Audio stays in Discord.
+- **Jobs:** open jobs and events, with Join and Leave buttons. *Switched off in the overlay for now*
+  (`MainViewModel.JobsTabEnabled`); jobs still work in Discord.
+- **Me:** your level and progress, Org Credits, reputation, IOUs owed to you, stocks, and the org treasury. *Switched off
+  in the overlay for now* (`MainViewModel.MeTabEnabled`). **⏻** in the header signs out.
+- **Portal:** the org's members website (the [ArmorEx Members Portal](https://armorex.org/members/) by default) in its own
+  window on top of the game, sized to most of the screen the first time (then wherever you leave it; **▢** or a
+  double-click on its title bar fills the screen). It **works without the bot**: no sign-in to the overlay, just **Login with Discord** on the
+  site, which is remembered next time. It uses Microsoft Edge WebView2, which is built into Windows 10 and 11, and
+  **Open in my browser** is always there as a fallback. Change `PortalName` and `PortalUrl` in `settings.json` for
+  another site (https only), or empty `PortalUrl` to hide the tab. The portal window hides with F9 and auto-hide.
+  The whole site is forced into **the overlay's look**: the page sits in the overlay's inset screen with teal corner
+  brackets, menus look like the overlay's tabs, small headings are mono labels, and cards, buttons, inputs, tables and
+  pop-ups use the overlay's colours (`Platform/PortalTheme.css`, which also sets the members portal app's own colour
+  settings). `Platform/PortalTheme.js` then recolours anything the site's scripts colour in, including pages that load
+  after you log in: white and grey panels go dark, blue and purple go teal, dark text goes light. Only inside the portal
+  window and only on the portal's own site: Discord's login pages and the real website are untouched. **◐** in the portal's title bar switches to the website's own design and
+  back (remembered as `PortalTheme` in `settings.json`). If the page stays black or white, **⚠** switches to safe
+  mode (WebView2 without the graphics card, `PortalSafeRendering`) and reopens the portal. Problems show in the window
+  with **Try again** and **Open in my browser**, and are logged to `%LOCALAPPDATA%\OrgBotOverlay\portal.log`.
+- **F10** switches between *click-through* (the mouse goes to the game) and *interactive* (use the overlay). Drag the
+  header to move it, the corner to resize it, and **GLASS − / +** to make it more or less see-through.
+- **F9** hides or shows the whole overlay.
+- **Auto-hide:** while Star Citizen is running, the overlay hides when you alt-tab to another program and comes back when
+  you return to the game. When the game isn't running it stays on the desktop. The keys (`ToggleKey`, `HideKey`, as
+  Windows virtual-key codes), `AutoHide` and `GameProcess` can be changed in `settings.json`.
+- The game must be in **Borderless** (or Windowed) mode. In exclusive Fullscreen nothing can draw on top of it.
+- Tabs for features the org has switched off are hidden, and appear as soon as an admin switches them on.
+
+**Sign-in:** enter the bot's address and press **Sign in with Discord**. The browser opens, you approve, and the overlay
+remembers you for 7 days. The token is stored encrypted for your Windows user, in `%APPDATA%\OrgBotOverlay\settings.json`.
+For sign-in to work, the bot needs `Auth:ClientId`, `Auth:ClientSecret` and `Auth:RedirectUri` set, and it must be reachable
+from members' PCs (`Urls`, normally behind HTTPS). Step by step: the bot's repository, [StarCitizen-Discord-OrgBot](https://github.com/sielski666/StarCitizen-Discord-OrgBot) (`docs/START-HERE.md`, `docs/FLY.md`).
+
+
+## Build
+
+```powershell
+.\publish.ps1            # makes out\OrgBotOverlay.exe and OrgBotOverlay-win-x64.zip
+```
+
+```bash
+./publish.sh             # the same from Linux or macOS (cross-builds the Windows exe)
+```
+
+That makes one `OrgBotOverlay.exe` that runs without .NET installed. Everything that isn't drawing (the API client,
+sign-in, the live feed with automatic reconnects, and the overlay's state) lives in `src/OrgBot.Overlay.Client`.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| `src/OrgBot.Overlay` | The Avalonia app: windows, views, the portal window and its theme (`Platform/PortalTheme.css`, `.js`) |
+| `src/OrgBot.Overlay.Client` | The bot's API, sign-in, live feed, settings and the overlay's state (no UI) |
+| `tests/OrgBot.Overlay.Tests` | Tests for the client, settings, and the portal theme |
+
+## Tests
+
+```bash
+dotnet test
+```
