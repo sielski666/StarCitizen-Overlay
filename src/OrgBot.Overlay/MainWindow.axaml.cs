@@ -165,10 +165,10 @@ public sealed partial class MainWindow : Window
         var front = WindowsOverlay.ForegroundProcessId();
         var gameOrUsInFront = front == _ownProcessId || (front != 0 && IsGame(front));
         ApplyShown(OverlayVisibility.ShouldShow(_hiddenByKey, _settings.AutoHide, _gameRunning, gameOrUsInFront));
-        ApplyIsland(_hiddenByKey && _settings.Island && OverlayVisibility.ShouldShow(false, _settings.AutoHide, _gameRunning, gameOrUsInFront));
+        ApplyIsland(_hiddenByKey && _settings.Island);
     }
 
-    /// <summary>The island stands in for the overlay while it's hidden with F9 (but not while you're out of the game).</summary>
+    /// <summary>The island stands in for the overlay whenever it's hidden with F9 (or the tray icon).</summary>
     private void ApplyIsland(bool shown)
     {
         if (shown == _islandShown)

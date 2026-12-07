@@ -186,9 +186,12 @@ public sealed class OverlayState
         {
             toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, message.ChannelId);
         }
-        else if (LoudChannels.Contains(message.ChannelId) && !Reading(message.ChannelId) && message.AuthorId != Me?.Id)
+        else if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id)
         {
-            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), ChannelId: message.ChannelId);
+            // Any new message you're not looking at (another channel, or anything while the overlay is hidden) pops up
+            // quietly; 🔔 channels pop up with the chime, like mentions.
+            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content),
+                Important: LoudChannels.Contains(message.ChannelId), ChannelId: message.ChannelId);
         }
 
         return new FrameResult(changed, toast);

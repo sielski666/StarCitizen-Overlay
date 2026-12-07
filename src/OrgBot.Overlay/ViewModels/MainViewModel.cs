@@ -1038,6 +1038,15 @@ public sealed partial class MainViewModel : ObservableObject
     private void ShowToast(Toast toast)
     {
         var item = new ToastItem(toast);
+        if (toast.ChannelId is { } channelId)
+        {
+            // One pop-up per channel: a newer message replaces the one before, so a busy channel doesn't flood the screen.
+            foreach (var older in Toasts.Where(t => t.Toast.ChannelId == channelId && !t.Important).ToList())
+            {
+                Toasts.Remove(older);
+            }
+        }
+
         Toasts.Insert(0, item);
         while (Toasts.Count > 4)
         {

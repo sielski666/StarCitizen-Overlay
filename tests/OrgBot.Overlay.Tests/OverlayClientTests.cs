@@ -81,12 +81,15 @@ public sealed class OverlayClientTests : IDisposable
     }
 
     [Fact]
-    public void Loud_channels_pop_up_on_every_message()
+    public void New_messages_elsewhere_pop_up_quietly_and_bell_channels_chime()
     {
         var state = NewState();
-        state.LoudChannels.Add("2");
-        Assert.NotNull(state.Apply(F(Msg("10", "2", "7", "anything"))).Toast);
+        Assert.Equal(new Toast("Pilot 7 in #ops", "anything", false, "2"), state.Apply(F(Msg("10", "2", "7", "anything"))).Toast);
         Assert.Null(state.Apply(F(Msg("11", "2", "42", "my own"))).Toast);
+        Assert.Null(state.Apply(F(Msg("12", "1", "7", "in the open channel"))).Toast);
+
+        state.LoudChannels.Add("2");
+        Assert.True(state.Apply(F(Msg("13", "2", "7", "again"))).Toast?.Important);
     }
 
     [Fact]

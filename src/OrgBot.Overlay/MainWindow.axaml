@@ -112,7 +112,7 @@
                   </StackPanel>
                 </Button>
                 <ToggleButton Grid.Column="2" Classes="bell" Margin="6,0,0,0" Content="🔔" IsChecked="{Binding IsLoud}"
-                              ToolTip.Tip="Pop up on every message in this channel (otherwise only when you're mentioned)" />
+                              ToolTip.Tip="Chime on every message in this channel (otherwise only when you're mentioned)" />
               </Grid>
 
               <TextBlock Grid.Row="1" Classes="dim" Text="{Binding Topic}" TextWrapping="Wrap" MaxLines="2" Margin="4,8,4,0"
