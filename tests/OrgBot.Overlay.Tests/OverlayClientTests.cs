@@ -80,6 +80,41 @@ public sealed class OverlayClientTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("\"mentionUserIds\":[\"42\"]", true)]                 // "@Vex" typed in Discord arrives as "@vex_sc"
+    [InlineData("\"mentionUserIds\":[],\"mentionRoleIds\":[\"900\"]", true)]                // a role Vex has
+    [InlineData("\"mentionUserIds\":[],\"mentionRoleIds\":[\"901\"]", false)]
+    [InlineData("\"mentionUserIds\":[],\"mentionsEveryone\":true", true)]
+    [InlineData("\"mentionUserIds\":[\"8\"]", false)]
+    public void Mentions_from_Discord_use_who_the_bot_says_was_pinged(string field, bool pops)
+    {
+        var state = NewState();
+        state.Apply(F("""{"type":"hello","data":{"userId":"42","name":"Vex","roleIds":["900"]}}"""));
+        var frame = Msg("10", "2", "7", "@vex_sc you on?").Replace("\"embeds\":[]", "\"embeds\":[]," + field);
+        Assert.Equal(pops, state.Apply(F(frame)).Toast is { Important: true });
+    }
+
+    [Theory]
+    [InlineData("hi @si", 6, 3, "si")]
+    [InlineData("@", 1, 0, "")]
+    [InlineData("hi @si there", 6, 3, "si")]
+    [InlineData("mail me@si", 10, null, null)]   // an email address, not a mention
+    [InlineData("hi @si there", 12, null, null)] // caret after the space
+    [InlineData("", 0, null, null)]
+    public void The_at_word_at_the_caret_opens_the_popup(string text, int caret, int? start, string? query)
+    {
+        var found = MentionDraft.Find(text, caret);
+        Assert.Equal(start, found?.Start);
+        Assert.Equal(query, found?.Query);
+    }
+
+    [Theory]
+    [InlineData("hi @si", 3, 6, "hi @sielski666 ", 15)]
+    [InlineData("hi @si there", 3, 6, "hi @sielski666 there", 15)]
+    [InlineData("@sie and", 0, 2, "@sielski666 and", 12)]   // caret mid-word: the whole word is replaced
+    public void Picking_a_name_swaps_in_the_username(string text, int start, int caret, string result, int newCaret) =>
+        Assert.Equal((result, newCaret), MentionDraft.Insert(text, start, caret, "sielski666"));
+
     [Fact]
     public void New_messages_elsewhere_pop_up_quietly_and_bell_channels_chime()
     {

@@ -80,6 +80,48 @@ public sealed partial class MainWindow : Window
             }
         };
         _keyPoll.Tick += (_, _) => PollToggleKey();
+
+        // The @ popup follows the text and caret; while it's open the arrow keys, Tab, Enter and Esc work it.
+        DraftBox.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBox.TextProperty || e.Property == TextBox.CaretIndexProperty)
+            {
+                vm.DraftEdited(DraftBox.Text, DraftBox.CaretIndex);
+            }
+        };
+        DraftBox.AddHandler(KeyDownEvent, OnDraftKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        vm.MentionInserted += caret => Dispatcher.UIThread.Post(() =>
+        {
+            DraftBox.Focus();
+            DraftBox.CaretIndex = Math.Min(caret, DraftBox.Text?.Length ?? 0);
+        });
+    }
+
+    private void OnDraftKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!_vm.IsMentionOpen)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Down:
+                _vm.MoveMention(1);
+                e.Handled = true;
+                break;
+            case Key.Up:
+                _vm.MoveMention(-1);
+                e.Handled = true;
+                break;
+            case Key.Tab or Key.Enter:
+                e.Handled = _vm.AcceptMention(); // Enter picks a name instead of sending
+                break;
+            case Key.Escape:
+                _vm.CloseMentions();
+                e.Handled = true;
+                break;
+        }
     }
 
     protected override async void OnOpened(EventArgs e)

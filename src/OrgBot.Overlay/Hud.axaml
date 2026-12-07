@@ -309,6 +309,15 @@
     <Setter Property="FontFamily" Value="{x:Null}" />
     <Setter Property="LetterSpacing" Value="0" />
   </Style>
+  <!-- The @ mention popup above the message box -->
+  <Style Selector="Border.mentions">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderBrush" Value="{StaticResource HudAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="BoxShadow" Value="0 8 24 0 #A0000000" />
+  </Style>
+
   <Style Selector="Button.chan">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="0" />

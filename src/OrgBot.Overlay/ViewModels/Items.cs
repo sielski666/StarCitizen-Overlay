@@ -308,3 +308,26 @@ internal static class CollectionExtensions
         }
     }
 }
+
+/// <summary>One person in the @ popup.</summary>
+public sealed partial class MentionItem(MemberSuggestion member, Action<MentionItem> pick) : ObservableObject
+{
+    public MemberSuggestion Member { get; } = member;
+
+    public string Name => Member.Name;
+
+    /// <summary>"@username", shown dimmed when it differs from the display name.</summary>
+    public string Handle => "@" + Member.Username;
+
+    public string Initials => Avatars.Initials(Member.Name);
+
+    public IBrush AvatarBrush => Avatars.FillFor(Member.Id);
+
+    public IBrush AvatarStroke => Avatars.BrushFor(Member.Id);
+
+    [ObservableProperty]
+    private bool _isHighlighted;
+
+    [RelayCommand]
+    private void Pick() => pick(this);
+}

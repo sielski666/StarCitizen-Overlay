@@ -156,7 +156,7 @@ public sealed class OverlayState
         }
     }
 
-    /// <summary>True if the message pings this member: @their name, @everyone or @here.</summary>
+    /// <summary>True if the message pings this member: them, a role they have, @everyone or @here.</summary>
     public bool Mentions(Message message)
     {
         if (Me is null || message.AuthorId == Me.Id)
@@ -164,7 +164,15 @@ public sealed class OverlayState
             return false;
         }
 
-        var text = message.Content;
+        // The bot says exactly who a message pings (this is what makes mentions typed in Discord work).
+        if (message.MentionUserIds is { } users)
+        {
+            return message.MentionsEveryone || users.Contains(Me.Id) ||
+                   (message.MentionRoleIds is { Count: > 0 } roles && Me.RoleIds is { } mine && roles.Intersect(mine).Any());
+        }
+
+        // Older bots only send the text.
+        var text = message.Content.Replace("\u200b", "");
         return text.Contains("@everyone", StringComparison.OrdinalIgnoreCase) ||
                text.Contains("@here", StringComparison.OrdinalIgnoreCase) ||
                (!string.IsNullOrEmpty(Me.Name) && text.Contains("@" + Me.Name, StringComparison.OrdinalIgnoreCase)) ||
@@ -173,7 +181,10 @@ public sealed class OverlayState
 
     private FrameResult Hello(JsonElement data)
     {
-        Me = new Me(data.GetProperty("userId").GetString()!, data.TryGetProperty("name", out var name) ? name.GetString() : Me?.Name);
+        var roles = data.TryGetProperty("roleIds", out var r) && r.ValueKind == JsonValueKind.Array
+            ? r.EnumerateArray().Select(x => x.GetString()!).ToList()
+            : Me?.RoleIds;
+        Me = new Me(data.GetProperty("userId").GetString()!, data.TryGetProperty("name", out var name) ? name.GetString() : Me?.Name, roles);
         return FrameResult.Nothing;
     }
 

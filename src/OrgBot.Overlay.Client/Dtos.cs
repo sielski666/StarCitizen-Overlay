@@ -2,7 +2,7 @@ namespace OrgBot.Overlay.Client;
 
 // The bot's JSON, as the overlay reads it. Discord ids arrive as strings.
 
-public sealed record Me(string Id, string? Name);
+public sealed record Me(string Id, string? Name, IReadOnlyList<string>? RoleIds = null);
 
 public sealed record Addon(string Id, string Name, string Version, string Description, bool Active);
 
@@ -13,7 +13,11 @@ public sealed record Embed(string? Title, string? Description, string? Color);
 
 public sealed record Message(
     string Id, string ChannelId, string AuthorId, string AuthorName, string AvatarUrl, string Content,
-    DateTimeOffset Timestamp, bool IsBot, bool ViaOverlay, IReadOnlyList<string> Attachments, IReadOnlyList<Embed> Embeds);
+    DateTimeOffset Timestamp, bool IsBot, bool ViaOverlay, IReadOnlyList<string> Attachments, IReadOnlyList<Embed> Embeds,
+    IReadOnlyList<string>? MentionUserIds = null, IReadOnlyList<string>? MentionRoleIds = null, bool MentionsEveryone = false);
+
+/// <summary>Someone to @mention, from the @ popup.</summary>
+public sealed record MemberSuggestion(string Id, string Name, string Username, string AvatarUrl);
 
 public sealed record VoiceMember(string Id, string Name, string AvatarUrl, bool Muted, bool Deafened);
 

@@ -149,11 +149,38 @@
                 </StackPanel>
               </ScrollViewer>
 
+              <!-- The @ popup: who you can mention here. Up/Down to choose, Tab or Enter to put them in, Esc to close. -->
+              <Border Grid.Row="2" Classes="mentions" IsVisible="{Binding IsMentionOpen}" Background="{StaticResource HudDrawer}"
+                      VerticalAlignment="Bottom" ZIndex="10">
+                <StackPanel>
+                  <TextBlock Classes="section" Text="MENTION" Margin="10,8,10,4" />
+                  <ItemsControl ItemsSource="{Binding MentionSuggestions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:MentionItem">
+                        <Button Classes="chan" Classes.selected="{Binding IsHighlighted}" Focusable="False"
+                                Command="{Binding PickCommand}" Margin="4,1">
+                          <Grid ColumnDefinitions="Auto,Auto,*" Margin="8,5">
+                            <Panel Classes="avatar small" Margin="0,0,10,0">
+                              <Path Classes="hex small" Fill="{Binding AvatarBrush}" Stroke="{Binding AvatarStroke}" />
+                              <TextBlock Text="{Binding Initials}" Foreground="{Binding AvatarStroke}" />
+                            </Panel>
+                            <TextBlock Grid.Column="1" Classes="name" Text="{Binding Name}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Classes="hash" Text="{Binding Handle}" Margin="10,0,0,0"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="dim" FontSize="10.5" Margin="10,4,10,8" Text="↑↓ choose · Tab/Enter insert · Esc close" />
+                </StackPanel>
+              </Border>
+
               <TextBlock Grid.Row="3" Classes="error" Text="{Binding CommsError}" Margin="4,6,4,0"
                          IsVisible="{Binding CommsError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
               <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
-                <TextBox Text="{Binding Draft}" Watermark="{Binding DraftHint}" IsEnabled="{Binding CanType}"
+                <TextBox Name="DraftBox" Text="{Binding Draft}" Watermark="{Binding DraftHint}" IsEnabled="{Binding CanType}"
                          AcceptsReturn="False" TextWrapping="Wrap" MaxHeight="90" MaxLength="2000" >
                   <TextBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding SendCommand}" />

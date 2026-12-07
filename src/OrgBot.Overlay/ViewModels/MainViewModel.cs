@@ -367,6 +367,122 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool CanType => SelectedChannel?.Channel.CanSend == true;
 
+    // ---- @ mention popup ---------------------------------------------------------------------------------------------
+
+    /// <summary>Who matches the "@na" being typed; picking one puts "@username" in the message, which pings them in Discord.</summary>
+    public ObservableCollection<MentionItem> MentionSuggestions { get; } = [];
+
+    [ObservableProperty]
+    private bool _isMentionOpen;
+
+    /// <summary>A name was picked: the view puts the caret here.</summary>
+    public event Action<int>? MentionInserted;
+
+    private (int Start, string Query)? _mention;
+    private int _mentionCaret;
+    private CancellationTokenSource? _mentionLookup;
+
+    /// <summary>The message box changed or its caret moved: open, update or close the popup.</summary>
+    public void DraftEdited(string? text, int caret)
+    {
+        _mentionCaret = caret;
+        var found = CanType ? MentionDraft.Find(text, caret) : null;
+        if (found is null || _api is not { } api || SelectedChannel is not { } channel)
+        {
+            CloseMentions();
+            return;
+        }
+
+        if (_mention == found)
+        {
+            return;
+        }
+
+        _mention = found;
+        _mentionLookup?.Cancel();
+        var lookup = _mentionLookup = new CancellationTokenSource();
+        _ = LookUpMentionsAsync(api, channel.Id, found.Value.Query, lookup.Token);
+    }
+
+    private async Task LookUpMentionsAsync(OrgApi api, string channelId, string query, CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(query.Length == 0 ? 0 : 120, ct); // let a quick typist finish the word
+            var people = await api.GetMentionSuggestionsAsync(channelId, query, ct);
+            if (ct.IsCancellationRequested)
+            {
+                return;
+            }
+
+            MentionSuggestions.Clear();
+            foreach (var person in people)
+            {
+                MentionSuggestions.Add(new MentionItem(person, PickMention));
+            }
+
+            if (MentionSuggestions.Count > 0)
+            {
+                MentionSuggestions[0].IsHighlighted = true;
+            }
+
+            IsMentionOpen = MentionSuggestions.Count > 0;
+        }
+        catch (Exception e) when (e is OperationCanceledException or HttpRequestException or System.Text.Json.JsonException or SignedOutException)
+        {
+            // the popup just doesn't show; sending still works
+        }
+    }
+
+    public void CloseMentions()
+    {
+        _mentionLookup?.Cancel();
+        _mention = null;
+        IsMentionOpen = false;
+        MentionSuggestions.Clear();
+    }
+
+    /// <summary>Up/Down in the popup (wraps around).</summary>
+    public void MoveMention(int by)
+    {
+        if (MentionSuggestions.Count == 0)
+        {
+            return;
+        }
+
+        var i = MentionSuggestions.ToList().FindIndex(m => m.IsHighlighted);
+        var next = ((i < 0 ? 0 : i + by) % MentionSuggestions.Count + MentionSuggestions.Count) % MentionSuggestions.Count;
+        for (var k = 0; k < MentionSuggestions.Count; k++)
+        {
+            MentionSuggestions[k].IsHighlighted = k == next;
+        }
+    }
+
+    /// <summary>Tab or Enter: takes the highlighted name.</summary>
+    public bool AcceptMention()
+    {
+        if (!IsMentionOpen || (MentionSuggestions.FirstOrDefault(m => m.IsHighlighted) ?? MentionSuggestions.FirstOrDefault()) is not { } item)
+        {
+            return false;
+        }
+
+        PickMention(item);
+        return true;
+    }
+
+    private void PickMention(MentionItem item)
+    {
+        if (_mention is not { } mention)
+        {
+            return;
+        }
+
+        var (text, caret) = MentionDraft.Insert(Draft, mention.Start, Math.Min(_mentionCaret, Draft.Length), item.Member.Username);
+        CloseMentions();
+        Draft = text;
+        MentionInserted?.Invoke(caret);
+    }
+
     public string DraftHint => SelectedChannel is null ? "Pick a channel" :
         CanType ? $"Message #{SelectedChannel.Channel.Name}" : "You can't post in this channel";
 
@@ -845,6 +961,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnSelectedChannelChanged(ChannelItem? value)
     {
         CommsError = null;
+        CloseMentions();
         State.Select(value?.Id);
         if (value is null)
         {
@@ -887,6 +1004,7 @@ public sealed partial class MainViewModel : ObservableObject
             var result = await api.SendMessageAsync(channel.Id, Draft.Trim());
             if (result.Succeeded)
             {
+                CloseMentions();
                 Draft = "";
             }
             else

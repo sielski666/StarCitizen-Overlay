@@ -28,6 +28,10 @@ public sealed class OrgApi(HttpClient http)
     public async Task<ApiResult> SendMessageAsync(string channelId, string content, CancellationToken ct = default) =>
         await ResultOf(await http.PostAsJsonAsync($"overlay/api/channels/{channelId}/messages", new { content }, Json, ct), ct);
 
+    /// <summary>People who can see the channel, best matches for <paramref name="query"/> first (the @ popup).</summary>
+    public async Task<IReadOnlyList<MemberSuggestion>> GetMentionSuggestionsAsync(string channelId, string query, CancellationToken ct = default) =>
+        await GetAsync<List<MemberSuggestion>>($"overlay/api/channels/{channelId}/members?q={Uri.EscapeDataString(query)}", ct) ?? [];
+
     public async Task<IReadOnlyList<VoiceChannel>> GetVoiceAsync(CancellationToken ct = default) =>
         await GetAsync<List<VoiceChannel>>("overlay/api/voice", ct) ?? [];
 
