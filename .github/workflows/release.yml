@@ -1,10 +1,17 @@
 name: Overlay - release
 
-# Tag a version to release it:  git tag v1.0.1 && git push origin v1.0.1
+# Release a version either way:
+#  - on GitHub: Actions → "Overlay - release" → Run workflow → type the version (e.g. 1.0.1)
+#  - or push a tag:  git tag v1.0.1 && git push origin v1.0.1
 # The overlays that are running find it and update themselves (they read the repository's latest release).
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. 1.0.1 (higher than the last one)'
+        required: true
 
 permissions:
   contents: write
@@ -20,8 +27,12 @@ jobs:
       - name: Test
         run: dotnet test -c Release
       - name: Build OrgBotOverlay.exe
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          VERSION="${VERSION#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           dotnet publish src/OrgBot.Overlay -c Release -r win-x64 --self-contained \
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
             -p:DebugType=none -p:Version="$VERSION" -o out
@@ -29,4 +40,6 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/OrgBotOverlay.exe OrgBotOverlay-win-x64.zip --title "Overlay $GITHUB_REF_NAME" --generate-notes
+        run: |
+          gh release create "v$VERSION" out/OrgBotOverlay.exe OrgBotOverlay-win-x64.zip \
+            --target "$GITHUB_SHA" --title "Overlay v$VERSION" --generate-notes

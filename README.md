@@ -77,11 +77,10 @@ sign-in, the live feed with automatic reconnects, and the overlay's state) lives
 
 ## Releasing a new version
 
-```bash
-git tag v1.0.1 && git push origin v1.0.1
-```
+On GitHub: **Actions** → **Overlay - release** → **Run workflow**, type the version (for example `1.0.1`, higher than
+the last one) → **Run workflow**. Or push a tag: `git tag v1.0.1 && git push origin v1.0.1`.
 
-The **Overlay - release** workflow tests and builds `OrgBotOverlay.exe` with that version number and publishes it as
+The workflow tests and builds `OrgBotOverlay.exe` with that version number and publishes it as
 a GitHub Release. Running overlays pick it up within 6 hours, or on their next start. Members' overlays can only read
 releases of a **public** repository.
 
