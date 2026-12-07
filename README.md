@@ -25,7 +25,7 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
 - **Me:** your level and progress, Org Credits, reputation, IOUs owed to you, stocks, and the org treasury. *Switched off
   in the overlay for now* (`MainViewModel.MeTabEnabled`). **⏻** in the header signs out.
 - **Portal:** the org's members website (the [ArmorEx Members Portal](https://armorex.org/members/) by default) in its own
-  window on top of the game, sized to most of the screen the first time (then wherever you leave it; **▢** or a
+  window on top of the game, sized to the website's width and most of the screen's height the first time (then wherever you leave it; **▢** or a
   double-click on its title bar fills the screen). It **works without the bot**: no sign-in to the overlay, just **Login with Discord** on the
   site, which is remembered next time. It uses Microsoft Edge WebView2, which is built into Windows 10 and 11, and
   **Open in my browser** is always there as a fallback. Change `PortalName` and `PortalUrl` in `settings.json` for

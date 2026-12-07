@@ -81,12 +81,12 @@ public sealed partial class PortalWindow : Window
     }
 
     /// <summary>
-    /// Where it was last left, or (the first time) most of the screen the overlay is on, centred, so the site has
-    /// room to lay out like it does in a browser.
+    /// Where it was last left, or (the first time) the website's width and most of the screen's height, centred on
+    /// the screen the overlay is on.
     /// </summary>
     private void PlaceWindow(Window? overlay)
     {
-        if (_settings is { PortalLeft: { } left, PortalTop: { } top, PortalWidth: { } width, PortalHeight: { } height })
+        if (_settings.HasSavedPortalPlace && _settings is { PortalLeft: { } left, PortalTop: { } top, PortalWidth: { } width, PortalHeight: { } height })
         {
             Position = new PixelPoint((int)left, (int)top);
             Width = Math.Max(MinWidth, width);
@@ -96,8 +96,9 @@ public sealed partial class PortalWindow : Window
         {
             var area = screen.WorkingArea;
             var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
-            Width = Math.Max(MinWidth, area.Width * OverlaySettings.PortalScreenShare / scale);
-            Height = Math.Max(MinHeight, area.Height * OverlaySettings.PortalScreenShare / scale);
+            var (firstWidth, firstHeight) = OverlaySettings.PortalDefaultSize(area.Width / scale, area.Height / scale);
+            Width = Math.Max(MinWidth, firstWidth);
+            Height = Math.Max(MinHeight, firstHeight);
             Position = new PixelPoint(
                 area.X + (int)((area.Width - Width * scale) / 2),
                 area.Y + (int)((area.Height - Height * scale) / 2));
@@ -107,7 +108,7 @@ public sealed partial class PortalWindow : Window
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
         }
 
-        if (_settings.PortalMaximized)
+        if (_settings.PortalMaximized && _settings.PortalLayout >= OverlaySettings.CurrentPortalLayout)
         {
             WindowState = WindowState.Maximized;
         }
@@ -200,6 +201,13 @@ public sealed partial class PortalWindow : Window
     protected override void OnClosing(WindowClosingEventArgs e)
     {
         _settings.PortalMaximized = WindowState == WindowState.Maximized;
+        if (_settings.PortalLayout < OverlaySettings.CurrentPortalLayout && WindowState != WindowState.Normal)
+        {
+            // Closed maximised before ever being sized under the new layout: don't let the old saved size come back.
+            _settings.PortalLeft = _settings.PortalTop = _settings.PortalWidth = _settings.PortalHeight = null;
+        }
+
+        _settings.PortalLayout = OverlaySettings.CurrentPortalLayout;
         if (WindowState == WindowState.Normal)
         {
             _settings.PortalLeft = Position.X;

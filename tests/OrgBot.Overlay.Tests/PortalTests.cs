@@ -43,6 +43,8 @@ public sealed class PortalTests
             Assert.Null(fresh.PortalWidth); // opens at most of the screen the first time
             Assert.False(fresh.PortalMaximized);
             Assert.InRange(OverlaySettings.PortalScreenShare, 0.7, 0.95);
+            Assert.Equal((1320d, 1440 * OverlaySettings.PortalScreenShare), OverlaySettings.PortalDefaultSize(2560, 1440)); // big screen: the site's width
+            Assert.Equal(1366 * 0.9, OverlaySettings.PortalDefaultSize(1366, 728).Width);                                    // small laptop: most of it
 
             fresh.PortalLeft = 100;
             fresh.PortalTop = 50;
@@ -50,7 +52,12 @@ public sealed class PortalTests
             fresh.PortalHeight = 900;
             fresh.PortalMaximized = true;
             fresh.Save(path);
+            Assert.False(OverlaySettings.Load(path).HasSavedPortalPlace); // saved before the new first-time size: forgotten once
+
+            fresh.PortalLayout = OverlaySettings.CurrentPortalLayout;
+            fresh.Save(path);
             var loaded = OverlaySettings.Load(path);
+            Assert.True(loaded.HasSavedPortalPlace);
             Assert.Equal((100d, 50d, 1600d, 900d, true),
                 (loaded.PortalLeft!.Value, loaded.PortalTop!.Value, loaded.PortalWidth!.Value, loaded.PortalHeight!.Value, loaded.PortalMaximized));
         }

@@ -41,7 +41,7 @@ public sealed class OverlaySettings
     /// <summary>Only https addresses are opened. Empty hides the Portal tab.</summary>
     public string PortalUrl { get; set; } = "https://armorex.org/members/";
 
-    /// <summary>Where the portal window was last left. Empty until then: it opens at most of the screen, centred.</summary>
+    /// <summary>Where the portal window was last left. Empty until then: it opens at the website's width, centred.</summary>
     public double? PortalLeft { get; set; }
 
     public double? PortalTop { get; set; }
@@ -52,14 +52,36 @@ public sealed class OverlaySettings
 
     public bool PortalMaximized { get; set; }
 
+    /// <summary>
+    /// Which first-time size the saved portal size was made under. When the first-time size changes,
+    /// <see cref="CurrentPortalLayout"/> goes up and a size saved before then is forgotten once, so everyone gets the new one.
+    /// </summary>
+    public int PortalLayout { get; set; }
+
+    public const int CurrentPortalLayout = 1;
+
+    /// <summary>Whether the saved portal size is used, or the window opens at the first-time size.</summary>
+    public bool HasSavedPortalPlace =>
+        PortalLayout >= CurrentPortalLayout && PortalLeft is not null && PortalTop is not null && PortalWidth is not null && PortalHeight is not null;
+
     /// <summary>Show the portal in the overlay's look (◐ in the portal window). Off shows the site's own design.</summary>
     public bool PortalTheme { get; set; } = true;
 
     /// <summary>Draw the portal without the graphics card (⚠ in the portal window), for PCs that show only black or white.</summary>
     public bool PortalSafeRendering { get; set; }
 
-    /// <summary>How much of the screen the portal window covers the first time it opens.</summary>
-    public const double PortalScreenShare = 0.85;
+    /// <summary>How much of the screen's height the portal window covers the first time it opens.</summary>
+    public const double PortalScreenShare = 0.92;
+
+    /// <summary>
+    /// How wide the portal window is the first time it opens: the website's own width plus a little room, not the whole
+    /// screen (wider just adds empty space either side of the site). Narrower screens get most of their width.
+    /// </summary>
+    public const double PortalDefaultWidth = 1320;
+
+    /// <summary>The portal window's first-time size, in screen units (not pixels), for a screen work area of the given size.</summary>
+    public static (double Width, double Height) PortalDefaultSize(double areaWidth, double areaHeight) =>
+        (Math.Min(PortalDefaultWidth, areaWidth * 0.9), areaHeight * PortalScreenShare);
 
     [JsonIgnore]
     public Uri? PortalAddress => PortalAddressOf(PortalUrl);
