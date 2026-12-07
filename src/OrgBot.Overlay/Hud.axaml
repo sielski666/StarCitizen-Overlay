@@ -704,4 +704,16 @@
   <Style Selector="ScrollBar">
     <Setter Property="AllowAutoHide" Value="True" />
   </Style>
+  <!-- Scroll bars stay out of the way: hidden until you scroll or point at them, then fade out again (ScrollFade.cs). -->
+  <Style Selector="ScrollViewer /template/ ScrollBar">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.35" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollViewer.scrolling /template/ ScrollBar, ScrollViewer /template/ ScrollBar:pointerover">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
 </Styles>
