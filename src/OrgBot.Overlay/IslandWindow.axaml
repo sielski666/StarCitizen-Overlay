@@ -16,8 +16,8 @@
 
   <Window.Styles>
     <!-- The island: a pill that grows into a card when a message comes in, then shrinks back. -->
+    <!-- Its width is set from code: snug around what the pill shows, wider while a message is open. -->
     <Style Selector="Border.island">
-      <Setter Property="Width" Value="214" />
       <Setter Property="Height" Value="38" />
       <Setter Property="CornerRadius" Value="19" />
       <Setter Property="Transitions">
@@ -31,7 +31,6 @@
       </Setter>
     </Style>
     <Style Selector="Border.island.expanded">
-      <Setter Property="Width" Value="346" />
       <Setter Property="Height" Value="98" />
       <Setter Property="CornerRadius" Value="24" />
     </Style>
@@ -69,7 +68,7 @@
       </LinearGradientBrush>
     </Border.Background>
     <Grid RowDefinitions="Auto,*">
-      <StackPanel Orientation="Horizontal" Spacing="9">
+      <StackPanel Name="PillHeader" Orientation="Horizontal" Spacing="9" HorizontalAlignment="Left">
         <Border Classes="logo" Width="22" Height="22" CornerRadius="7">
           <TextBlock Text="◆" FontSize="10" />
         </Border>

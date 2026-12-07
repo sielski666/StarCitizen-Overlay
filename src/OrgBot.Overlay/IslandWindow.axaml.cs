@@ -43,6 +43,21 @@ public sealed partial class IslandWindow : Window
         Pill.PointerReleased += OnReleased;
         _hitTest.Tick += (_, _) => UpdateClickThrough();
         vm.PropertyChanged += OnViewModelChanged;
+        Opened += (_, _) => FitWidth();
+    }
+
+    /// <summary>How wide the island opens for a message.</summary>
+    public const double ExpandedWidth = 346;
+
+    /// <summary>
+    /// Snug around the logo, status and counts when closed (no empty end), wide enough for a message when open. Set
+    /// here rather than in a style so the change animates and follows the badges as they come and go.
+    /// </summary>
+    private void FitWidth()
+    {
+        PillHeader.Measure(Size.Infinity);
+        var snug = Math.Ceiling(PillHeader.DesiredSize.Width + Pill.Padding.Left + Pill.Padding.Right + Pill.BorderThickness.Left * 2) + 2;
+        Pill.Width = _vm.HasIslandToast ? Math.Max(ExpandedWidth, snug) : snug;
     }
 
     /// <summary>Clicked (not dragged): the overlay should come back.</summary>
@@ -50,6 +65,13 @@ public sealed partial class IslandWindow : Window
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(MainViewModel.HasIslandToast) or nameof(MainViewModel.IslandToast) or nameof(MainViewModel.UnreadBadge)
+            or nameof(MainViewModel.MentionBadge) or nameof(MainViewModel.IsLive) or nameof(MainViewModel.HideKeyName))
+        {
+            // After the badges have re-rendered.
+            Dispatcher.UIThread.Post(FitWidth, DispatcherPriority.Background);
+        }
+
         if (e.PropertyName == nameof(MainViewModel.IslandToast) && _vm.IslandToast is not null && IsVisible)
         {
             // A little bump on each new message, even when the island is already open.

@@ -159,7 +159,8 @@ public static class Avatars
     }
 }
 
-public sealed partial class VoiceChannelItem(VoiceChannel channel, string? meId, Func<VoiceChannelItem, Task>? join = null) : ObservableObject
+public sealed partial class VoiceChannelItem(
+    VoiceChannel channel, string? meId, Func<VoiceChannelItem, Task>? join = null, Func<VoiceChannelItem, Task>? leave = null) : ObservableObject
 {
     public VoiceChannel Channel => channel;
 
@@ -170,8 +171,11 @@ public sealed partial class VoiceChannelItem(VoiceChannel channel, string? meId,
     /// <summary>Show the Join button: you may connect and you're not already there.</summary>
     public bool CanJoin => channel.CanJoin && !HasMe && join is not null;
 
+    /// <summary>Show the Leave button: you're in this channel.</summary>
+    public bool CanLeave => HasMe && leave is not null;
+
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(JoinCommand))]
+    [NotifyCanExecuteChangedFor(nameof(JoinCommand), nameof(LeaveCommand))]
     private bool _busy;
 
     /// <summary>What happened after Join ("Opening Discord…"), or why it didn't work.</summary>
@@ -185,6 +189,9 @@ public sealed partial class VoiceChannelItem(VoiceChannel channel, string? meId,
 
     [RelayCommand(CanExecute = nameof(NotBusy))]
     private Task Join() => join?.Invoke(this) ?? Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    private Task Leave() => leave?.Invoke(this) ?? Task.CompletedTask;
 
     public string Count => channel.Members.Count == 0 ? "" : channel.Members.Count.ToString();
 

@@ -501,6 +501,16 @@
     <Setter Property="Foreground" Value="White" />
   </Style>
 
+  <!-- LEAVE: like JOIN, in red -->
+  <Style Selector="Button.join.leave">
+    <Setter Property="Background" Value="#26FF6B81" />
+    <Setter Property="BorderBrush" Value="#66FF6B81" />
+    <Setter Property="Foreground" Value="{StaticResource HudBad}" />
+  </Style>
+  <Style Selector="Button.join.leave:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#40FF6B81" />
+  </Style>
+
   <Style Selector="Button.title">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="6,3" />

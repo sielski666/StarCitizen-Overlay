@@ -1254,7 +1254,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     private void UpdateVoice() =>
-        Voice.ReplaceWith(State.Voice.Select(v => new VoiceChannelItem(v, State.Me?.Id, JoinVoiceAsync)));
+        Voice.ReplaceWith(State.Voice.Select(v => new VoiceChannelItem(v, State.Me?.Id, JoinVoiceAsync, LeaveVoiceAsync)));
 
     /// <summary>
     /// Join: if you're already in voice the bot moves you there straight away; otherwise the channel opens in your
@@ -1283,8 +1283,34 @@ public sealed partial class MainViewModel : ObservableObject
             else
             {
                 OpenLink(result.Url);
-                voice.Note = result.Note ?? "Opening it in Discord…";
+                // Discord only lets you connect yourself: once you're in any voice channel, JOIN moves you directly.
+                voice.Note = result.Note ?? "You're not in voice yet, so it's open in Discord: click Join Voice there. After that, JOIN here moves you straight across.";
             }
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            voice.Note = "The bot isn't answering. Try again in a moment.";
+        }
+        finally
+        {
+            voice.Busy = false;
+        }
+    }
+
+    /// <summary>Leave: the bot disconnects you from voice.</summary>
+    private async Task LeaveVoiceAsync(VoiceChannelItem voice)
+    {
+        if (_api is not { } api)
+        {
+            return;
+        }
+
+        voice.Busy = true;
+        voice.Note = null;
+        try
+        {
+            var result = await api.LeaveVoiceAsync();
+            voice.Note = result is null ? "Couldn't leave from here: leave from Discord." : result.Note; // the live feed shows you going
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {

@@ -26,6 +26,9 @@ public sealed record VoiceChannel(string Id, string Name, IReadOnlyList<VoiceMem
 /// <summary>Join: moved straight there by the bot, or open <c>Url</c> in Discord to connect.</summary>
 public sealed record JoinVoiceResult(bool Moved, string Url, string? Note = null);
 
+/// <summary>Leave: disconnected (or you weren't connected), or why not.</summary>
+public sealed record LeaveVoiceResult(bool Left, string? Note = null);
+
 public sealed record Job(
     string Id, string Title, string? Description, long Reward, int CrewSize, string PostedBy, string Status,
     DateTimeOffset CreatedAt, IReadOnlyList<string> Crew, string Kind, string Area, int MinLevel, DateTimeOffset? StartsAt)

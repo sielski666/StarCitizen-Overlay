@@ -47,6 +47,18 @@ public sealed class OrgApi(HttpClient http)
         return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<JoinVoiceResult>(Json, ct) : null;
     }
 
+    /// <summary>Disconnects you from voice (the bot does it, so it needs Move Members).</summary>
+    public async Task<LeaveVoiceResult?> LeaveVoiceAsync(CancellationToken ct = default)
+    {
+        using var response = await http.PostAsync("overlay/api/voice/leave", null, ct);
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            throw new SignedOutException();
+        }
+
+        return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<LeaveVoiceResult>(Json, ct) : null;
+    }
+
     public async Task<IReadOnlyList<Job>> GetOpenJobsAsync(CancellationToken ct = default) =>
         await GetAsync<List<Job>>("jobs/api/open", ct) ?? [];
 

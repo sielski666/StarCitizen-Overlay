@@ -306,10 +306,14 @@
                             </Border>
                             <Button Grid.Column="3" Classes="join" Content="JOIN" Margin="8,0,0,0" Command="{Binding JoinCommand}"
                                     IsVisible="{Binding CanJoin}"
-                                    ToolTip.Tip="Join this voice channel (moves you if you're already in voice, otherwise opens it in Discord)" />
-                            <Border Grid.Column="3" Classes="pill" Margin="8,0,0,0" IsVisible="{Binding HasMe}">
-                              <TextBlock Text="CONNECTED" Foreground="{StaticResource HudGood}" />
-                            </Border>
+                                    ToolTip.Tip="Join this voice channel. If you're already in voice the bot moves you here; if not, it opens in Discord for you to click Join (Discord doesn't let bots connect you)." />
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" IsVisible="{Binding HasMe}">
+                              <Border Classes="pill">
+                                <TextBlock Text="CONNECTED" Foreground="{StaticResource HudGood}" />
+                              </Border>
+                              <Button Classes="join leave" Content="LEAVE" Command="{Binding LeaveCommand}" IsVisible="{Binding CanLeave}"
+                                      ToolTip.Tip="Disconnect from voice" />
+                            </StackPanel>
                           </Grid>
                           <TextBlock Classes="dim" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
                           <ItemsControl ItemsSource="{Binding Members}" IsVisible="{Binding !IsEmpty}">
