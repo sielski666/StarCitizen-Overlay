@@ -16,7 +16,7 @@ The overlay is one Windows program, `OrgBotOverlay.exe`. It signs you in with yo
 
 The overlay isn't code-signed yet. Signing is coming (soon™), but until then Windows treats it as an app from an unknown publisher, and you may see one of two things.
 
-- **A blue "Windows protected your PC" box (SmartScreen).** Click **More info**, then **Run anyway**. Windows may ask again after an update, because each new version is a new, unsigned file.
+- **A blue "Windows protected your PC" box (SmartScreen).** Click **More info**, then **Run anyway**. You usually only see this the first time: updates the overlay installs itself don't normally trigger it again.
 - **"Smart App Control blocked an app" (Windows 11).** Smart App Control has no Run anyway button: it blocks unsigned apps outright. The only way past it is to turn it off in **Windows Security → App & browser control → Smart App Control settings**. Be aware that on many Windows 11 builds you can't turn Smart App Control back on afterwards without resetting Windows, so decide whether that's acceptable to you. Once the overlay is signed, this block goes away.
 
 If you'd rather not lower either setting, wait for the signed release.
