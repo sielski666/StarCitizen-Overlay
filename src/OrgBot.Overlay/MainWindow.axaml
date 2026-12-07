@@ -5,7 +5,7 @@
         x:DataType="vm:MainViewModel"
         Title="OrgBot Overlay"
         Icon="/Assets/AppIcon.ico"
-        Width="440" Height="620" MinWidth="340" MinHeight="380"
+        Width="540" Height="1300" MinWidth="340" MinHeight="380"
         SystemDecorations="None"
         Topmost="True"
         Background="Transparent"

@@ -150,10 +150,12 @@ public class ChannelDrawerTests
     }
 
     [Fact]
-    public void The_overlay_opens_within_its_size_limits()
+    public void The_overlay_cant_be_made_smaller_than_its_usual_size_but_fits_short_screens()
     {
         var settings = new OverlaySettings();
-        Assert.InRange(settings.Width, 340, OverlaySettings.MaxWidth);
-        Assert.InRange(settings.Height, 380, OverlaySettings.MaxHeight);
+        Assert.Equal(OverlaySettings.MinWidth, settings.Width);
+        Assert.Equal(OverlaySettings.MinHeight, settings.Height);
+        Assert.Equal((540d, 1300d), OverlaySettings.SmallestFor(2560, 1400));
+        Assert.Equal((540d, 1020d), OverlaySettings.SmallestFor(1920, 1020)); // a 1080p screen
     }
 }

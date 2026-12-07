@@ -19,12 +19,19 @@ public sealed class OverlaySettings
 
     public double Top { get; set; } = 120;
 
-    public double Width { get; set; } = 440;
+    public double Width { get; set; } = MinWidth;
 
-    public double Height { get; set; } = 620;
+    public double Height { get; set; } = MinHeight;
 
-    /// <summary>The biggest the overlay can be dragged to: it's a sidekick, not a second Discord.</summary>
-    public const double MaxWidth = 560, MaxHeight = 1340;
+    /// <summary>
+    /// The smallest the overlay can be dragged to (bigger is fine). On a screen too short for it, the overlay's
+    /// smallest height is the screen's usable height instead.
+    /// </summary>
+    public const double MinWidth = 540, MinHeight = 1300;
+
+    /// <summary>The smallest size that fits on a screen with this usable area (logical pixels).</summary>
+    public static (double Width, double Height) SmallestFor(double areaWidth, double areaHeight) =>
+        (Math.Min(MinWidth, areaWidth), Math.Min(MinHeight, areaHeight));
 
     /// <summary>Key that switches between "click through to the game" and "use the overlay". Windows virtual-key code.</summary>
     public int ToggleKey { get; set; } = 0x79; // F10

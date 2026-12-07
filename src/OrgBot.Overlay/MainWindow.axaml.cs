@@ -39,10 +39,14 @@ public sealed partial class MainWindow : Window
         DataContext = vm;
 
         Position = new PixelPoint((int)settings.Left, (int)settings.Top);
-        MaxWidth = OverlaySettings.MaxWidth;
-        MaxHeight = OverlaySettings.MaxHeight;
-        Width = Math.Min(settings.Width, OverlaySettings.MaxWidth);
-        Height = Math.Min(settings.Height, OverlaySettings.MaxHeight);
+        // The smallest it can be dragged to is the size members are used to, as far as the screen allows.
+        var screen = Screens.ScreenFromPoint(new PixelPoint((int)settings.Left + 20, (int)settings.Top + 20)) ?? Screens.Primary;
+        var area = screen is null ? new Size(1920, 1040) : screen.WorkingArea.Size.ToSize(screen.Scaling);
+        var (minWidth, minHeight) = OverlaySettings.SmallestFor(area.Width - 20, area.Height - 20);
+        MinWidth = minWidth;
+        MinHeight = minHeight;
+        Width = Math.Max(settings.Width, minWidth);
+        Height = Math.Max(settings.Height, minHeight);
         _frameBrush = Frame.Background;
         _screenBrush = Screen.Background;
         Glass = settings.Opacity;
