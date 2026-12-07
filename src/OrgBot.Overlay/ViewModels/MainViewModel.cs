@@ -345,7 +345,79 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    public void Shutdown() => _session?.Cancel();
+    public void Shutdown()
+    {
+        _session?.Cancel();
+        _updates?.Cancel();
+    }
+
+    // ---- updates ---------------------------------------------------------------------------------------------------
+
+    private CancellationTokenSource? _updates;
+
+    /// <summary>This overlay's version, shown in the footer.</summary>
+    public string VersionText => $"v{Updater.RunningVersion}";
+
+    /// <summary>"Update 1.2.0 ready: restart" once a new version has been downloaded.</summary>
+    [ObservableProperty]
+    private string? _updateText;
+
+    [ObservableProperty]
+    private bool _updateReady;
+
+    /// <summary>The app restarts into the new version when this fires.</summary>
+    public event Action? RestartRequested;
+
+    [RelayCommand]
+    private void RestartToUpdate() => RestartRequested?.Invoke();
+
+    /// <summary>
+    /// Looks for a new version shortly after start and then every few hours, and downloads it in the background. It
+    /// runs from the next start; <see cref="UpdateReady"/> offers to restart now. Problems (no internet, GitHub busy)
+    /// are tried again later and never get in the way.
+    /// </summary>
+    public void StartUpdates(Updater updater, TimeSpan? firstDelay = null, TimeSpan? every = null)
+    {
+        _updates?.Cancel();
+        var stop = _updates = new CancellationTokenSource();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(firstDelay ?? TimeSpan.FromSeconds(20), stop.Token);
+                while (!stop.IsCancellationRequested)
+                {
+                    try
+                    {
+                        if (await updater.CheckAsync(stop.Token) is { } update)
+                        {
+                            await updater.InstallAsync(update, stop.Token);
+                            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                            {
+                                UpdateText = $"Update {update.Version} ready: restart";
+                                UpdateReady = true;
+                            });
+                            return; // the next one is found after the restart
+                        }
+                    }
+                    catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException
+                                                  or TaskCanceledException && !stop.IsCancellationRequested)
+                    {
+                        if (e is UnauthorizedAccessException)
+                        {
+                            Avalonia.Threading.Dispatcher.UIThread.Post(() => UpdateText = e.Message);
+                            return; // can't write next to itself: say so once, don't keep trying
+                        }
+                    }
+
+                    await Task.Delay(every ?? TimeSpan.FromHours(6), stop.Token);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        });
+    }
 
     private void Disconnect(string? message)
     {

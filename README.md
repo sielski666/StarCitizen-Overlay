@@ -42,6 +42,11 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
 - **F10** switches between *click-through* (the mouse goes to the game) and *interactive* (use the overlay). Drag the
   header to move it, the corner to resize it, and **GLASS − / +** to make it more or less see-through.
 - **F9** hides or shows the whole overlay.
+- **Updates itself:** a little after it starts (and every 6 hours), the overlay looks for a newer version, downloads it
+  in the background and swaps it in. **Update … ready: restart** in the footer (and the tray menu) starts the new
+  version; otherwise it's used from the next start. The version is shown in the footer. `AutoUpdate` in `settings.json`
+  switches this off. Keep the exe in a folder of your own (for example `C:\OrgBotOverlay`), not in Program Files, so it
+  can replace itself.
 - **Tray icon:** while the overlay runs, its icon sits in the system tray (by the clock). Click it to hide or show the
   overlay, like F9; right-click for **Members Portal** and **Quit**. The app has its own icon in the taskbar and Alt-Tab too.
 - **Auto-hide:** while Star Citizen is running, the overlay hides when you alt-tab to another program and comes back when
@@ -69,6 +74,16 @@ from members' PCs (`Urls`, normally behind HTTPS). Step by step: the bot's repos
 
 That makes one `OrgBotOverlay.exe` that runs without .NET installed. Everything that isn't drawing (the API client,
 sign-in, the live feed with automatic reconnects, and the overlay's state) lives in `src/OrgBot.Overlay.Client`.
+
+## Releasing a new version
+
+```bash
+git tag v1.0.1 && git push origin v1.0.1
+```
+
+The **Overlay - release** workflow tests and builds `OrgBotOverlay.exe` with that version number and publishes it as
+a GitHub Release. Running overlays pick it up within 6 hours, or on their next start. Members' overlays can only read
+releases of a **public** repository.
 
 ## Layout
 

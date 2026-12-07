@@ -6,5 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <!-- The overlay's version. Releases set it from the tag (v1.2.0 → 1.2.0); the app updates to anything newer. -->
+    <Version>1.0.0</Version>
   </PropertyGroup>
 </Project>

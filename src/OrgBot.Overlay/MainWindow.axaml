@@ -384,6 +384,14 @@
             <TextBlock Text="{Binding ModeText}" Foreground="{StaticResource HudDim}" />
           </StackPanel>
         </Border>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0">
+          <Button Classes="link" FontSize="11" Padding="4,0" Content="{Binding UpdateText}" Command="{Binding RestartToUpdateCommand}"
+                  IsVisible="{Binding UpdateReady}" ToolTip.Tip="A new version of the overlay is downloaded. Restart to use it." />
+          <TextBlock Classes="amber" FontSize="10.5" TextTrimming="CharacterEllipsis" Text="{Binding UpdateText}" VerticalAlignment="Center"
+                     IsVisible="{Binding !UpdateReady}" ToolTip.Tip="{Binding UpdateText}" MaxWidth="150" />
+          <TextBlock Classes="mono dim" FontSize="10" Text="{Binding VersionText}" VerticalAlignment="Center" Margin="6,0,0,0"
+                     IsVisible="{Binding !UpdateReady}" />
+        </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0" ToolTip.Tip="How see-through the overlay is">
           <TextBlock Classes="mono dim" FontSize="10" Text="GLASS" VerticalAlignment="Center" Margin="0,0,2,0" />
           <Button Classes="icon" Name="MoreGlass" Content="−" Padding="7,1" />

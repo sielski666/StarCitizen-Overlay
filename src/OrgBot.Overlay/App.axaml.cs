@@ -22,9 +22,38 @@ public sealed class App : Application
             desktop.MainWindow = window;
             desktop.ShutdownRequested += (_, _) => vm.Shutdown();
             AddTrayIcon(desktop, window, vm);
+            StartUpdates(desktop, settings, vm);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Keeps the overlay up to date by itself, when it runs as the published OrgBotOverlay.exe.</summary>
+    private static void StartUpdates(IClassicDesktopStyleApplicationLifetime desktop, OverlaySettings settings, MainViewModel vm)
+    {
+        var exe = Environment.ProcessPath;
+        if (exe is null || !string.Equals(Path.GetFileName(exe), Updater.AssetName, StringComparison.OrdinalIgnoreCase))
+        {
+            return; // a developer build (dotnet run): nothing to update
+        }
+
+        Updater.CleanUp(exe);
+        vm.RestartRequested += () =>
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false });
+            }
+            finally
+            {
+                desktop.Shutdown();
+            }
+        };
+
+        if (settings.AutoUpdate && Uri.TryCreate(settings.UpdateFeed, UriKind.Absolute, out var feed))
+        {
+            vm.StartUpdates(new Updater(new HttpClient { Timeout = TimeSpan.FromMinutes(10) }, feed, Updater.RunningVersion, exe));
+        }
     }
 
     /// <summary>
@@ -42,6 +71,17 @@ public sealed class App : Application
         var portal = new NativeMenuItem("Members Portal") { IsVisible = vm.HasPortal };
         portal.Click += (_, _) => vm.OpenPortalCommand.Execute(null);
 
+        var update = new NativeMenuItem { IsVisible = false };
+        update.Click += (_, _) => vm.RestartToUpdateCommand.Execute(null);
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.UpdateReady))
+            {
+                update.Header = vm.UpdateText;
+                update.IsVisible = vm.UpdateReady;
+            }
+        };
+
         var quit = new NativeMenuItem("Quit");
         quit.Click += (_, _) => desktop.Shutdown();
 
@@ -49,7 +89,7 @@ public sealed class App : Application
         {
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://OrgBotOverlay/Assets/AppIcon.ico"))),
             ToolTipText = "OrgBot Overlay",
-            Menu = [showHide, portal, new NativeMenuItemSeparator(), quit],
+            Menu = [showHide, portal, update, new NativeMenuItemSeparator(), quit],
         };
         tray.Clicked += (_, _) => window.ToggleHidden();
         TrayIcon.SetIcons(this, [tray]);

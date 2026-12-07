@@ -1,0 +1,114 @@
+using System.Net;
+using OrgBot.Overlay.Client;
+
+namespace OrgBot.Overlay.Tests;
+
+public sealed class UpdaterTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("overlay-update-").FullName;
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_folder, recursive: true); } catch (IOException) { }
+    }
+
+    private static string Release(string tag, bool prerelease = false, string asset = Updater.AssetName, long size = 0) => $$"""
+        {"tag_name":"{{tag}}","draft":false,"prerelease":{{(prerelease ? "true" : "false")}},"body":"Fixes",
+         "assets":[{"name":"OrgBotOverlay-win-x64.zip","browser_download_url":"https://github.com/x/y/releases/download/{{tag}}/OrgBotOverlay-win-x64.zip","size":1},
+                   {"name":"{{asset}}","browser_download_url":"https://github.com/x/y/releases/download/{{tag}}/{{asset}}","size":{{size}}}]}
+        """;
+
+    [Fact]
+    public void Newer_releases_with_the_exe_are_updates()
+    {
+        var update = Updater.Parse(Release("v1.2.0"), new Version(1, 0, 0));
+        Assert.NotNull(update);
+        Assert.Equal(new Version(1, 2, 0), update.Version);
+        Assert.EndsWith("/v1.2.0/OrgBotOverlay.exe", update.Download.AbsoluteUri);
+        Assert.Equal("Fixes", update.Notes);
+    }
+
+    [Theory]
+    [InlineData("v1.0.0", false, Updater.AssetName)] // the same version
+    [InlineData("v0.9.5", false, Updater.AssetName)] // older
+    [InlineData("v2.0.0", true, Updater.AssetName)]  // a pre-release
+    [InlineData("v2.0.0", false, "Something.exe")]   // no overlay exe in it
+    [InlineData("latest", false, Updater.AssetName)] // not a version
+    public void Everything_else_is_not(string tag, bool prerelease, string asset) =>
+        Assert.Null(Updater.Parse(Release(tag, prerelease, asset), new Version(1, 0, 0)));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("""{"message":"Not Found"}""")]
+    public void Garbage_is_not_an_update(string json) => Assert.Null(Updater.Parse(json, new Version(1, 0, 0)));
+
+    private sealed class Serve(byte[] body, HttpStatusCode status = HttpStatusCode.OK) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(status) { Content = new ByteArrayContent(body) });
+    }
+
+    private static byte[] FakeExe(int size)
+    {
+        var bytes = new byte[size];
+        bytes[0] = (byte)'M';
+        bytes[1] = (byte)'Z';
+        bytes[^1] = 42;
+        return bytes;
+    }
+
+    [Fact]
+    public async Task A_new_version_takes_the_exes_place_and_the_old_one_is_cleaned_up_next_start()
+    {
+        var exe = Path.Combine(_folder, Updater.AssetName);
+        await File.WriteAllTextAsync(exe, "old version");
+        var download = FakeExe((int)Updater.MinimumSize + 10);
+        var updater = new Updater(new HttpClient(new Serve(download)), new Uri("https://example.com/feed"), new Version(1, 0, 0), exe);
+
+        await updater.InstallAsync(new UpdateInfo(new Version(1, 1, 0), new Uri("https://example.com/OrgBotOverlay.exe"), download.Length, ""));
+
+        Assert.Equal(download, await File.ReadAllBytesAsync(exe));
+        Assert.Equal("old version", await File.ReadAllTextAsync(exe + ".old"));
+        Assert.False(File.Exists(exe + ".new"));
+
+        Updater.CleanUp(exe);
+        Assert.False(File.Exists(exe + ".old"));
+        Assert.True(File.Exists(exe));
+    }
+
+    [Theory]
+    [InlineData(1000, true)]  // far too small: an error page, not the app
+    [InlineData(0, false)]    // big enough, but not a Windows program
+    public async Task A_broken_download_changes_nothing(int size, bool looksLikeExe)
+    {
+        var exe = Path.Combine(_folder, Updater.AssetName);
+        await File.WriteAllTextAsync(exe, "old version");
+        var body = looksLikeExe ? FakeExe(size) : new byte[(int)Updater.MinimumSize + 10];
+        var updater = new Updater(new HttpClient(new Serve(body)), new Uri("https://example.com/feed"), new Version(1, 0, 0), exe);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            updater.InstallAsync(new UpdateInfo(new Version(1, 1, 0), new Uri("https://example.com/OrgBotOverlay.exe"), 0, "")));
+
+        Assert.Equal("old version", await File.ReadAllTextAsync(exe));
+        Assert.False(File.Exists(exe + ".old"));
+        Assert.False(File.Exists(exe + ".new"));
+    }
+
+    [Fact]
+    public async Task No_feed_or_a_private_one_just_means_no_update_for_now()
+    {
+        var updater = new Updater(new HttpClient(new Serve([], HttpStatusCode.NotFound)), new Uri("https://example.com/feed"),
+            new Version(1, 0, 0), Path.Combine(_folder, Updater.AssetName));
+        Assert.Null(await updater.CheckAsync());
+    }
+
+    [Fact]
+    public void Updates_are_on_by_default_from_the_overlays_releases()
+    {
+        var settings = new OverlaySettings();
+        Assert.True(settings.AutoUpdate);
+        Assert.Equal(Updater.DefaultFeed, settings.UpdateFeed);
+    }
+}

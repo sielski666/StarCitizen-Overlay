@@ -109,6 +109,12 @@ public sealed class OverlaySettings
 
     public bool Sounds { get; set; } = true;
 
+    /// <summary>Download new versions of the overlay by itself (they install on the next start).</summary>
+    public bool AutoUpdate { get; set; } = true;
+
+    /// <summary>Where new versions are published: a GitHub "latest release" address.</summary>
+    public string UpdateFeed { get; set; } = Updater.DefaultFeed;
+
     [JsonIgnore] // only the encrypted copy is written to disk
     public string? Token
     {
