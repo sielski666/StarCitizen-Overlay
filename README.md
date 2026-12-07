@@ -175,6 +175,32 @@ Most problems come down to the overlay being hidden, the game's display mode, or
 | Can't post in a channel | You don't have Send Messages there in Discord, or the bot is missing Manage Webhooks. |
 | Testing on your own | Mention yourself from Discord: it pops up and rings. Messages you send from the overlay stay quiet on purpose. |
 
+## What's new
+
+Every version so far, newest first. The overlay installs these on its own; see **Updates** under Getting started.
+
+| Version | What changed |
+| --- | --- |
+| 1.3.3 | Scroll bars stay hidden until you scroll or point at them, then fade out, so they no longer sit over the chat. |
+| 1.3.2 | Bigger pop-up card on the island, with a small ✕ to close it. |
+| 1.3.1 | Fix: the overlay could disappear for good after clicking away from the game. |
+| 1.3.0 | Pop-ups use the island at the top of the screen. The island shows a cyan arrow when an update is ready. |
+| 1.2.9 | LEAVE button for voice. The island shrinks to fit what it shows. |
+| 1.2.8 | Sound controls and mutes in the overlay footer, and softer sounds. |
+| 1.2.7 | Bell channels ring for every new message. Softer mention sound. |
+| 1.2.6 | Separate sounds for mentions and bell channels, with two mutes. |
+| 1.2.5 | New notification rules: mentions and bell channels pop up, everything else is counted. |
+| 1.2.4 | Your own Discord messages light up channels. RECENT can be cleared. |
+| 1.2.3 | Self-mentions notify, for testing on your own. Red @ marker in the drawer. Update checks every 30 minutes, plus Check for updates in the tray. |
+| 1.2.2 | Mentions from Discord notify you. Typing @ pops up a list of names. |
+| 1.2.1 | Minimum window size of 540 x 1300 (or the screen, if smaller). |
+| 1.2.0 | RECENT sorted by activity, voice JOIN, solid channel drawer at any glass level, animated island. |
+| 1.1.2 | Pop-ups for new messages in channels you're not looking at. The island shows whenever the overlay is hidden. |
+| 1.1.1 | Fix: the overlay could be dragged too large. |
+| 1.1.0 | Channel drawer with UNREAD, RECENT, ALL and search. The island appears while the overlay is hidden. |
+| 1.0.1 | Channel list down the side instead of a dropdown. |
+| 1.0.0 | First release: comms, voice roster, jobs, ME and the members portal, tray icon, and automatic updates. |
+
 ## For developers
 
 Building, releasing and the code layout are in [docs/DEVELOPING.md](docs/DEVELOPING.md).
