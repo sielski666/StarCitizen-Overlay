@@ -1,16 +1,16 @@
 // The body of the portal theme script (see PortalThemeScript.cs, which wraps it and supplies css and id).
 // PortalTheme.css sets the overlay's look; this pass catches colours the stylesheet can't reach, because the
-// site's scripts set them on the elements themselves: white or grey panels go dark, blue and purple go teal,
+// site's scripts set them on the elements themselves: white or grey panels go dark, blue and purple go ArmorEx blue,
 // dark text goes light, light borders go faint. It follows the page as it changes (the portal is a React app).
 // window.__orgbotTheme.off() puts every colour back.
 var T = window.__orgbotTheme;
 if (!T) {
   T = window.__orgbotTheme = (function () {
-    var TEXT = '#eceef2', DIM = '#8e95a3', ACCENT = '#5ccad6', SURFACE = '#151a20', SCREEN = '#0e1318',
-        GLASS = 'rgba(255, 255, 255, 0.08)', TEAL_SOFT = 'rgba(79, 195, 209, 0.14)', LINE = 'rgba(255, 255, 255, 0.1)',
-        FILL = 'linear-gradient(135deg, #4fc3d1 0%, #3a9fb5 100%)',
-        TINT = 'linear-gradient(135deg, rgba(79, 195, 209, 0.16) 0%, rgba(58, 159, 181, 0.06) 100%)',
-        TINT_LINE = '1px solid rgba(79, 195, 209, 0.22)';
+    var TEXT = '#eef2f8', DIM = '#93a0b8', ACCENT = '#6c9cff', SURFACE = '#111d35', SCREEN = '#0b1426',
+        GLASS = 'rgba(255, 255, 255, 0.06)', LINE = '#1d2b49',
+        FILL = '#2f63d8',
+        TINT = '#111d35',
+        TINT_LINE = '1px solid #1d2b49';
     var SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SVG|PATH|G|USE|PICTURE|SOURCE|SCRIPT|STYLE|LINK|META|NOSCRIPT|BR|HEAD|TITLE|OPTION)$/i;
     var BUTTON = 'button, [role="button"], input[type="submit"], input[type="button"], .wp-element-button, ' +
                  '.wp-block-button__link, .shared-button, a[class*="button"], a[class*="btn"]';
@@ -74,9 +74,21 @@ if (!T) {
     }
 
     // A "button" that is really a row or a card: tall, wide, or holding several blocks of text.
+    // What a box the site fills with its blue becomes, on a page that is already navy: menus and pop-ups stay
+    // solid, a card or column gets an almost solid navy (text stays readable over pictures), and a page-wide
+    // container goes clear, so it doesn't hide the pictures behind it.
+    var MENU = '.wp-block-navigation__submenu-container, [role="menu"], [role="listbox"], [role="dialog"], .shared-modal, .dropdown-select, .autocomplete-dropdown';
+    function siteBlueFill(el) {
+      if (el.matches(MENU)) return SURFACE;
+      var r = el.getBoundingClientRect();
+      if (el === document.body || el.tagName === 'HEADER' || r.width >= window.innerWidth * 0.8) return 'transparent';
+      return 'rgba(11, 20, 38, 0.92)';
+    }
+
     function isPanel(el) {
       var r = el.getBoundingClientRect();
-      return r.height >= 48 || r.width >= 320 || el.querySelectorAll('div, p, small, h1, h2, h3, h4, h5, h6').length >= 2;
+      // A tall or many-part box is a panel; a single-line button, however wide, stays a button.
+      return r.height >= 80 || el.querySelectorAll('div, p, small, h1, h2, h3, h4, h5, h6').length >= 2;
     }
 
     // The overlay's own teal fill (from PortalTheme.css) on a button.
@@ -120,7 +132,7 @@ if (!T) {
     // Buttons inside a table (column headings, a price or buy button on every row) repeat down the whole page, so
     // solid colour there turns into a wall of it: they get the soft version instead.
     var SOFT_LOOK = {
-      blue: ['rgba(79, 195, 209, 0.12)', ACCENT, '1px solid rgba(79, 195, 209, 0.3)'],
+      blue: ['rgba(47, 99, 216, 0.12)', ACCENT, '1px solid rgba(47, 99, 216, 0.3)'],
       grey: ['rgba(255, 255, 255, 0.06)', TEXT, '1px solid ' + LINE],
       red: ['rgba(255, 107, 129, 0.12)', '#ff6b81', '1px solid rgba(255, 107, 129, 0.3)'],
       green: ['rgba(74, 222, 128, 0.12)', '#4ade80', '1px solid rgba(74, 222, 128, 0.3)'],
@@ -174,25 +186,16 @@ if (!T) {
     }
 
     var ROW = /^(TR|TD|TH|TBODY)$/, ROW_ROLE = '[role="row"], [role="cell"], [role="gridcell"]';
-    // A coloured row or area at a soft strength, so a table of them reads as separate rows, not one block of colour:
-    // a faint wash of the colour, a solid strip of it down the left edge of the row, and a thin line under it.
+    // A row the site colours to mean something (a good deal, a warning): the same colour as a quiet wash, no
+    // stripes or glow, with a plain hairline between rows.
     function soften(el, c, set) {
-      var rgbText = c.r + ', ' + c.g + ', ' + c.b;
-      var top = Math.max(c.r, c.g, c.b, 1), k = Math.max(1, 210 / top);          // the strip: the same colour, bright
-      var strip = 'rgb(' + Math.round(c.r * k) + ', ' + Math.round(c.g * k) + ', ' + Math.round(c.b * k) + ')';
-      if (el.tagName === 'TD' || el.tagName === 'TH' || el.matches('[role="cell"], [role="gridcell"]')) {
-        set(el, 'background-color', 'rgba(' + rgbText + ', 0.13)');
-        var first = !el.previousElementSibling;
-        set(el, 'box-shadow', (first ? 'inset 3px 0 0 ' + strip + ', ' : '') + 'inset 0 -1px 0 rgba(255, 255, 255, 0.07)');
-      } else if (el.tagName === 'TR') {
-        set(el, 'background-color', 'rgba(' + rgbText + ', 0.13)');
-        // A row's own shadow isn't drawn in every table, so the strip and line go on its cells.
-        Array.from(el.children).forEach(function (cell, i) {
-          set(cell, 'box-shadow', (i === 0 ? 'inset 3px 0 0 ' + strip + ', ' : '') + 'inset 0 -1px 0 rgba(255, 255, 255, 0.07)');
-        });
+      var wash = 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', 0.26)', rule = 'inset 0 -1px 0 ' + LINE;
+      set(el, 'background-color', wash);
+      if (el.tagName === 'TR') {
+        // A row's own shadow isn't drawn in every table, so the line goes on its cells.
+        Array.from(el.children).forEach(function (cell) { set(cell, 'box-shadow', rule); });
       } else {
-        set(el, 'background-color', 'rgba(' + rgbText + ', 0.13)');
-        set(el, 'box-shadow', 'inset 3px 0 0 ' + strip + ', inset 0 -1px 0 rgba(255, 255, 255, 0.07)');
+        set(el, 'box-shadow', rule);
       }
     }
 
@@ -245,9 +248,15 @@ if (!T) {
         set(el, 'color', toggle === 'on' ? '#ffffff' : TEXT);
         set(el, 'border', toggle === 'on' ? '0' : '1px solid ' + LINE);
         set(el, 'box-shadow', 'none');
+      } else if (chip && el.matches(IN_HEADING)) {
+        // Column headings the site draws as buttons (sortable columns): plain labels, like any table heading.
+        set(el, 'background', 'transparent');
+        set(el, 'border', '0');
+        set(el, 'color', DIM);
+        set(el, 'box-shadow', 'none');
       } else if (chip) {
         // Small badge-like buttons ("PARTICIPATION HISTORY", sortable column headings): a teal pill, readable.
-        set(el, 'background', 'rgba(79, 195, 209, 0.14)');
+        set(el, 'background', 'rgba(47, 99, 216, 0.14)');
         set(el, 'border', TINT_LINE);
         set(el, 'color', ACCENT);
         set(el, 'box-shadow', 'none');
@@ -288,7 +297,7 @@ if (!T) {
         if (H.s > 0.3 && L > 0.03 && (ROW.test(el.tagName) || el.matches(ROW_ROLE))) {
           soften(el, bg, set);                                            // coloured table rows, blue ones too
         } else if (blueish(bg)) {
-          if (button) set(el, 'background', FILL); else set(el, 'background-color', TEAL_SOFT);
+          if (button) set(el, 'background', FILL); else set(el, 'background-color', siteBlueFill(el));
         } else if (L > 0.6 && H.s < 0.35) {
           set(el, 'background-color', button ? GLASS : SURFACE);        // white and light grey panels
         } else if (L > 0.22 && H.s < 0.15) {
@@ -310,7 +319,8 @@ if (!T) {
           set(el, 'background-image', 'none');
           soften(el, strong.reduce(function (a, c) { return lum(c) > lum(a) ? c : a; }), set);
         } else if (stops.some(blueish)) {
-          if (button) set(el, 'background', FILL); else { set(el, 'background-image', 'none'); set(el, 'background-color', TEAL_SOFT); }
+          // A link or button the site fills with its blue gradient (the RSI button) stays a solid blue button.
+          if (button || el.tagName === 'A') set(el, 'background', FILL); else { set(el, 'background-image', 'none'); set(el, 'background-color', siteBlueFill(el)); }
         } else if (stops.length && stops.every(function (c) { return lum(c) > 0.6 && c.a > 0.3; })) {
           set(el, 'background-image', 'none');
           set(el, 'background-color', button ? GLASS : SURFACE);
@@ -321,7 +331,7 @@ if (!T) {
       if (fg && fg.a > 0.3 && !keepText && !panel && !toggle && !chip && !action) {
         var FL = lum(fg);
         var link = el.tagName === 'A' || (el.closest && el.closest('a'));
-        if (blueish(fg)) set(el, 'color', link ? ACCENT : '#c5d3d8'); // blue text that isn't a link is just text
+        if (blueish(fg)) set(el, 'color', link ? ACCENT : '#d6deec'); // blue text that isn't a link is just text
         else if (FL < 0.25) set(el, 'color', TEXT);
         else if (FL < 0.42) set(el, 'color', DIM);
       }
@@ -331,7 +341,7 @@ if (!T) {
         var bc = rgb(cs['border' + side + 'Color']);
         if (!bc || bc.a <= 0.2) return;
         var prop = 'border-' + side.toLowerCase() + '-color';
-        if (blueish(bc)) set(el, prop, 'rgba(79, 195, 209, 0.45)');
+        if (blueish(bc)) set(el, prop, 'rgba(47, 99, 216, 0.45)');
         else if (lum(bc) > 0.45 && hsl(bc).s < 0.3) set(el, prop, LINE);
       });
 
@@ -436,7 +446,7 @@ if (!T) {
             });
           } else if (c.target.nodeType === 1) {
             // A class or style changed: a tab was picked, a row selected, a row coloured after it was drawn...
-            // A row's change rescans the row, so its cells get their strip again.
+            // A row's change rescans the row, so its cells get their line again.
             var t = c.target;
             queue(t.closest && t.closest('tr, [role="row"]') || t);
           }

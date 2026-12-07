@@ -115,8 +115,8 @@ public sealed class PortalTests
     public void Portal_theme_stylesheet_is_built_into_the_overlay()
     {
         Assert.Contains("--ob-accent", PortalThemeScript.Stylesheet);
-        Assert.Contains("#5ccad6", PortalThemeScript.Stylesheet);
-        Assert.Contains("--primary-color: #4fc3d1", PortalThemeScript.Stylesheet); // the portal app's own colours
+        Assert.Contains("--ob-accent: #6c9cff", PortalThemeScript.Stylesheet);
+        Assert.Contains("--primary-color: #2f63d8", PortalThemeScript.Stylesheet); // the portal app's own colours
     }
 
     [Fact]
