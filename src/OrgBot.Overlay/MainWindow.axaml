@@ -74,22 +74,56 @@
               </StackPanel>
             </TabItem.Header>
 
-            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="10,8,12,12">
-              <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}"
-                          PlaceholderText="Pick a channel" MaxDropDownHeight="420">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ChannelItem">
-                      <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                        <Border Grid.Column="1" Classes="badge" Margin="6,0,0,0" IsVisible="{Binding HasUnread}">
-                          <TextBlock Text="{Binding Unread}" />
-                        </Border>
-                      </Grid>
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-                <ToggleButton Grid.Column="1" Classes="bell" Margin="6,0,0,0" Content="🔔" IsChecked="{Binding IsLoud}"
+            <Grid Name="CommsRoot" ColumnDefinitions="Auto,*" Margin="0,0,0,0">
+
+              <!-- The channel list, by category. ☰ hides it for a narrow overlay. -->
+              <Border Classes="rail" Width="168" IsVisible="{Binding ShowChannelRail}" Margin="0,0,0,0">
+                <ScrollViewer Padding="6,8,8,10">
+                  <ItemsControl ItemsSource="{Binding ChannelGroups}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ChannelGroup">
+                        <StackPanel Margin="0,0,0,6">
+                          <Button Classes="cathead" Command="{Binding ToggleCommand}" ToolTip.Tip="Show or fold this category">
+                            <Grid ColumnDefinitions="12,*,Auto">
+                              <TextBlock Text="{Binding Chevron}" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              <Border Grid.Column="2" Classes="badge" IsVisible="{Binding HasHiddenUnread}" Margin="4,0,0,0">
+                                <TextBlock Text="{Binding Unread}" />
+                              </Border>
+                            </Grid>
+                          </Button>
+                          <ItemsControl ItemsSource="{Binding Channels}" IsVisible="{Binding IsExpanded}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:ChannelItem">
+                                <Button Classes="chan" Classes.selected="{Binding IsSelected}" Classes.unread="{Binding HasUnread}"
+                                        Command="{Binding #CommsRoot.((vm:MainViewModel)DataContext).SelectChannelCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{Binding Channel.Topic}">
+                                  <Grid ColumnDefinitions="3,Auto,*,Auto" Height="28">
+                                    <Border Classes="marker" />
+                                    <TextBlock Grid.Column="1" Classes="hash" Text="#" Margin="7,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Classes="name" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Border Grid.Column="3" Classes="badge" IsVisible="{Binding HasUnread}" Margin="4,0,6,0">
+                                      <TextBlock Text="{Binding Unread}" />
+                                    </Border>
+                                  </Grid>
+                                </Button>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Border>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="10,8,12,12">
+              <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                <Button Classes="icon" Content="☰" Command="{Binding ToggleChannelRailCommand}" Padding="8,4" Margin="0,0,6,0"
+                        ToolTip.Tip="Show or hide the channel list" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="mono glow" Text="{Binding ChannelTitle}" FontSize="13.5" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <ToggleButton Grid.Column="2" Classes="bell" Margin="6,0,0,0" Content="🔔" IsChecked="{Binding IsLoud}"
                               ToolTip.Tip="Pop up on every message in this channel (otherwise only when you're mentioned)" />
               </Grid>
 
@@ -140,6 +174,7 @@
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Margin="6,0,0,0" Command="{Binding SendCommand}" ToolTip.Tip="Send (Enter)" />
               </Grid>
+            </Grid>
             </Grid>
           </TabItem>
 

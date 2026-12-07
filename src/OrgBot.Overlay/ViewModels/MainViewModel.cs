@@ -32,6 +32,8 @@ public sealed partial class MainViewModel : ObservableObject
         _connect = connect ?? LiveFeed.ConnectAsync;
         _serverUrl = settings.ServerUrl;
         State.LoudChannels.UnionWith(settings.LoudChannels);
+        _showChannelRail = settings.ChannelRail;
+        Channels.CollectionChanged += (_, _) => RebuildChannelGroups();
         // Signed-in members land on their channels once connected; everyone else starts on the portal.
         _tab = HasPortal && settings.SavedToken is null ? PortalTab : SignInTab;
     }
@@ -68,6 +70,52 @@ public sealed partial class MainViewModel : ObservableObject
     public OverlayState State { get; } = new();
 
     public ObservableCollection<ChannelItem> Channels { get; } = [];
+
+    /// <summary>The channel list down the side of Comms, by category.</summary>
+    public ObservableCollection<ChannelGroup> ChannelGroups { get; } = [];
+
+    [ObservableProperty]
+    private bool _showChannelRail;
+
+    partial void OnShowChannelRailChanged(bool value)
+    {
+        _settings.ChannelRail = value;
+        _save(_settings);
+    }
+
+    [RelayCommand]
+    private void ToggleChannelRail() => ShowChannelRail = !ShowChannelRail;
+
+    [RelayCommand]
+    private void SelectChannel(ChannelItem? channel)
+    {
+        if (channel is not null)
+        {
+            SelectedChannel = channel;
+        }
+    }
+
+    public string ChannelTitle => SelectedChannel is { } c ? "#" + c.Name : "Pick a channel";
+
+    private void RebuildChannelGroups()
+    {
+        var collapsed = _settings.CollapsedCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        ChannelGroups.ReplaceWith(Channels
+            .GroupBy(c => c.Channel.Category ?? "")
+            .Select(g => new ChannelGroup(g.Key, g.ToList(),
+                !collapsed.Contains(g.Key) || g.Any(c => c.IsSelected), OnGroupToggled)));
+    }
+
+    private void OnGroupToggled(ChannelGroup group)
+    {
+        _settings.CollapsedCategories.RemoveAll(k => string.Equals(k, group.Key, StringComparison.OrdinalIgnoreCase));
+        if (!group.IsExpanded)
+        {
+            _settings.CollapsedCategories.Add(group.Key);
+        }
+
+        _save(_settings);
+    }
 
     public ObservableCollection<MessageItem> Messages { get; } = [];
 
@@ -624,6 +672,25 @@ public sealed partial class MainViewModel : ObservableObject
 
         UpdateUnread();
         UpdateVoice();
+    }
+
+    partial void OnSelectedChannelChanged(ChannelItem? oldValue, ChannelItem? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsSelected = false;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsSelected = true;
+            if (ChannelGroups.FirstOrDefault(g => g.Channels.Contains(newValue)) is { IsExpanded: false } group)
+            {
+                group.ToggleCommand.Execute(null); // open the category of the channel being shown
+            }
+        }
+
+        OnPropertyChanged(nameof(ChannelTitle));
     }
 
     partial void OnSelectedChannelChanged(ChannelItem? value)

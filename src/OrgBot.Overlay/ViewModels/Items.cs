@@ -14,11 +14,67 @@ public sealed partial class ChannelItem(Channel channel) : ObservableObject
 
     public string Label => (Channel.Category is { Length: > 0 } c ? c.ToUpperInvariant() + " · " : "") + "#" + Channel.Name;
 
+    public string Name => Channel.Name;
+
+    /// <summary>The channel open in Comms (lit up in the channel list).</summary>
+    [ObservableProperty]
+    private bool _isSelected;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUnread))]
     private int _unread;
 
     public bool HasUnread => Unread > 0;
+}
+
+/// <summary>A category in the channel list: a heading that folds its channels away.</summary>
+public sealed partial class ChannelGroup : ObservableObject
+{
+    private readonly Action<ChannelGroup> _toggled;
+
+    public ChannelGroup(string? category, IReadOnlyList<ChannelItem> channels, bool expanded, Action<ChannelGroup> toggled)
+    {
+        Key = category ?? "";
+        Name = string.IsNullOrWhiteSpace(category) ? "CHANNELS" : category.ToUpperInvariant();
+        Channels = channels;
+        _isExpanded = expanded;
+        _toggled = toggled;
+        foreach (var channel in channels)
+        {
+            channel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(ChannelItem.Unread) or nameof(ChannelItem.IsSelected))
+                {
+                    OnPropertyChanged(nameof(Unread));
+                    OnPropertyChanged(nameof(HasHiddenUnread));
+                }
+            };
+        }
+    }
+
+    public string Key { get; }
+
+    public string Name { get; }
+
+    public IReadOnlyList<ChannelItem> Channels { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Chevron), nameof(HasHiddenUnread))]
+    private bool _isExpanded;
+
+    public string Chevron => IsExpanded ? "▾" : "▸";
+
+    public int Unread => Channels.Sum(c => c.Unread);
+
+    /// <summary>Folded with unread messages inside: the heading shows the count.</summary>
+    public bool HasHiddenUnread => !IsExpanded && Unread > 0;
+
+    [RelayCommand]
+    private void Toggle()
+    {
+        IsExpanded = !IsExpanded;
+        _toggled(this);
+    }
 }
 
 public sealed class MessageItem

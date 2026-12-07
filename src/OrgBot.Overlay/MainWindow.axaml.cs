@@ -35,6 +35,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
 
+        settings.UpgradeCommsLayout();
         Position = new PixelPoint((int)settings.Left, (int)settings.Top);
         Width = settings.Width;
         Height = settings.Height;

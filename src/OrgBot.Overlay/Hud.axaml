@@ -279,6 +279,91 @@
     <Setter Property="Padding" Value="12,7" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
+  <!-- The channel list down the side of Comms -->
+  <Style Selector="Border.rail">
+    <Setter Property="Background" Value="#24000000" />
+    <Setter Property="BorderBrush" Value="{StaticResource HudLine}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+  </Style>
+  <Style Selector="Button.cathead">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.cathead:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.cathead TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.1" />
+    <Setter Property="Foreground" Value="#6E8F96" />
+  </Style>
+  <Style Selector="Button.cathead:pointerover TextBlock">
+    <Setter Property="Foreground" Value="#A9C9CE" />
+  </Style>
+  <Style Selector="Button.cathead Border.badge > TextBlock">
+    <Setter Property="Foreground" Value="#1A0E02" />
+    <Setter Property="FontFamily" Value="{x:Null}" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="Button.chan">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Button.chan:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#12FFFFFF" />
+  </Style>
+  <Style Selector="Button.chan:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+  <Style Selector="Button.chan.selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource HudAccentSoft}" />
+  </Style>
+  <Style Selector="Button.chan TextBlock.hash">
+    <Setter Property="Foreground" Value="#5D6672" />
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.chan TextBlock.name">
+    <Setter Property="Foreground" Value="{StaticResource HudDim}" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+  <Style Selector="Button.chan:pointerover TextBlock.name">
+    <Setter Property="Foreground" Value="#D3D8DF" />
+  </Style>
+  <Style Selector="Button.chan.unread TextBlock.name">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.chan.selected TextBlock.name">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.chan.selected TextBlock.hash">
+    <Setter Property="Foreground" Value="{StaticResource HudAccent}" />
+  </Style>
+  <Style Selector="Button.chan Border.marker">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Margin" Value="0,5" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.chan.selected Border.marker">
+    <Setter Property="Background" Value="{StaticResource HudAccent}" />
+  </Style>
+  <Style Selector="Button.chan.unread Border.marker">
+    <Setter Property="Background" Value="{StaticResource HudAmber}" />
+  </Style>
+
   <Style Selector="ToggleButton.bell">
     <Setter Property="Background" Value="#0DFFFFFF" />
     <Setter Property="BorderThickness" Value="0" />
