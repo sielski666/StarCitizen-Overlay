@@ -19,8 +19,9 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
 
 - **Comms:** read a channel live and reply. Replies appear in Discord under your own name. ☰, the channel name or
   **Ctrl+K** slides out the channel drawer: **Unread** first, then **Recent** (channels with the newest messages, with how long ago), then **All channels** by
-  category, with a search box (type, Enter). New messages you're not looking at pop up quietly (one pop-up per channel);
-  @mentions pop up with a chime. Press 🔔 on a channel to get the chime for every message there.
+  category, with a search box (type, Enter). @mentions always pop up (on the island too) with a chime.
+  Press 🔔 on a channel to pop up every message there; other channels are only counted (badges, and the number on the
+  island, with a red @ count for mentions). Tray menu → Pop-up time sets how long pop-ups stay; Chime turns the sound off.
 - **Voice:** who is in which voice channel, with mute and deafen. **JOIN** moves you there if you're already in voice
   (the bot needs **Move Members**), otherwise it opens the channel in your Discord app. Audio stays in Discord.
 - **Jobs:** open jobs and events, with Join and Leave buttons. *Switched off in the overlay for now*

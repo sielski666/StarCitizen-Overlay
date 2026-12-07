@@ -134,7 +134,16 @@ public sealed class OverlaySettings
 
     public List<string> LoudChannels { get; set; } = [];
 
+    /// <summary>Chime for mentions and 🔔 channels.</summary>
     public bool Sounds { get; set; } = true;
+
+    /// <summary>How long a pop-up (and the island's message) stays, in seconds.</summary>
+    public int PopupSeconds { get; set; } = DefaultPopupSeconds;
+
+    public const int DefaultPopupSeconds = 8;
+
+    /// <summary>The choices offered in the tray menu.</summary>
+    public static readonly int[] PopupChoices = [5, 8, 12, 20, 30];
 
     /// <summary>Download new versions of the overlay by itself (they install on the next start).</summary>
     public bool AutoUpdate { get; set; } = true;

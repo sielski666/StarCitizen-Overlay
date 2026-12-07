@@ -375,6 +375,34 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _unreadBadge = "";
 
+    /// <summary>"@2": pings waiting for you (red on the island).</summary>
+    [ObservableProperty]
+    private string _mentionBadge = "";
+
+    /// <summary>How long pop-ups stay (tray menu → Pop-up time).</summary>
+    public int PopupSeconds
+    {
+        get => _settings.PopupSeconds;
+        set
+        {
+            _settings.PopupSeconds = Math.Clamp(value, 2, 120);
+            _save(_settings);
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The chime for mentions and 🔔 channels (tray menu → Chime).</summary>
+    public bool Sounds
+    {
+        get => _settings.Sounds;
+        set
+        {
+            _settings.Sounds = value;
+            _save(_settings);
+            OnPropertyChanged();
+        }
+    }
+
     [ObservableProperty]
     private string _jobsBadge = "";
 
@@ -1163,6 +1191,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         UnreadBadge = State.TotalUnread switch { 0 => "", > 99 => "99+", var n => n.ToString() };
+        MentionBadge = State.TotalMentions switch { 0 => "", > 99 => "@99+", var n => "@" + n };
         RebuildSections();
     }
 
@@ -1328,7 +1357,7 @@ public sealed partial class MainViewModel : ObservableObject
             WindowsOverlay.Ding();
         }
 
-        var shownFor = TimeSpan.FromSeconds(toast.Important ? 12 : 7);
+        var shownFor = TimeSpan.FromSeconds(Math.Clamp(_settings.PopupSeconds, 2, 120));
         DispatcherTimer.RunOnce(() => Toasts.Remove(item), shownFor);
         IslandToast = item;
         DispatcherTimer.RunOnce(() =>

@@ -85,6 +85,33 @@ public sealed class App : Application
             }
         };
 
+        // Pop-ups: how long they stay, and the chime.
+        var popupTime = new NativeMenuItem("Pop-up time") { Menu = [] };
+        foreach (var seconds in OverlaySettings.PopupChoices)
+        {
+            var choice = new NativeMenuItem($"{seconds} seconds")
+            {
+                ToggleType = NativeMenuItemToggleType.Radio,
+                IsChecked = vm.PopupSeconds == seconds,
+            };
+            choice.Click += (_, _) =>
+            {
+                vm.PopupSeconds = seconds;
+                foreach (var item in popupTime.Menu!.Items.OfType<NativeMenuItem>())
+                {
+                    item.IsChecked = item == choice;
+                }
+            };
+            popupTime.Menu!.Items.Add(choice);
+        }
+
+        var chime = new NativeMenuItem("Chime for mentions and 🔔") { ToggleType = NativeMenuItemToggleType.CheckBox, IsChecked = vm.Sounds };
+        chime.Click += (_, _) =>
+        {
+            vm.Sounds = !vm.Sounds;
+            chime.IsChecked = vm.Sounds;
+        };
+
         var check = new NativeMenuItem("Check for updates") { IsVisible = vm.CanCheckForUpdates };
         check.Click += (_, _) => vm.CheckForUpdatesNow();
 
@@ -102,7 +129,7 @@ public sealed class App : Application
         {
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://OrgBotOverlay/Assets/AppIcon.ico"))),
             ToolTipText = "OrgBot Overlay",
-            Menu = [showHide, island, portal, check, update, new NativeMenuItemSeparator(), quit],
+            Menu = [showHide, island, popupTime, chime, portal, check, update, new NativeMenuItemSeparator(), quit],
         };
         tray.Clicked += (_, _) => window.ToggleHidden();
         TrayIcon.SetIcons(this, [tray]);

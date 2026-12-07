@@ -61,7 +61,7 @@
           Classes.important="{Binding IslandToast.Important, FallbackValue=False}"
           HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" Padding="7,6,12,6" ClipToBounds="True"
           BorderBrush="#2EFFFFFF" BorderThickness="1" BoxShadow="0 6 20 0 #99000000" Cursor="Hand"
-          ToolTip.Tip="Org Comms is hidden. Click to show it (or the message), drag to move.">
+          ToolTip.Tip="Org Comms is hidden. Mentions and 🔔 channels pop up here; other messages are counted. Click to show it (or the message), drag to move.">
     <Border.Background>
       <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
         <GradientStop Color="#F7232830" Offset="0" />
@@ -76,7 +76,11 @@
         <TextBlock Classes="mono glow" Text="ORG COMMS" FontSize="10.5" FontWeight="Bold" LetterSpacing="1.4" VerticalAlignment="Center" />
         <Ellipse Width="7" Height="7" VerticalAlignment="Center"
                  Fill="{Binding IsLive, Converter={x:Static vm:Brushes.SignalText}}" ToolTip.Tip="{Binding Status}" />
-        <Border Classes="badge" VerticalAlignment="Center"
+        <Border Classes="badge mention" VerticalAlignment="Center" ToolTip.Tip="Mentions waiting for you"
+                IsVisible="{Binding MentionBadge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Text="{Binding MentionBadge}" />
+        </Border>
+        <Border Classes="badge" VerticalAlignment="Center" ToolTip.Tip="Unread messages"
                 IsVisible="{Binding UnreadBadge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
           <TextBlock Text="{Binding UnreadBadge}" />
         </Border>

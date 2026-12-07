@@ -76,10 +76,13 @@ public sealed class OverlayState
 
     public int TotalUnread => _unread.Values.Sum();
 
-    private readonly HashSet<string> _mentioned = [];
+    private readonly Dictionary<string, int> _mentioned = [];
 
     /// <summary>Something in the channel pinged you since you last looked (the drawer shows @).</summary>
-    public bool MentionedIn(string channelId) => _mentioned.Contains(channelId);
+    public bool MentionedIn(string channelId) => _mentioned.ContainsKey(channelId);
+
+    /// <summary>Pings waiting for you, across channels (the island shows them as a red @ count).</summary>
+    public int TotalMentions => _mentioned.Values.Sum();
 
     public bool HasHistory(string channelId) => _messages.ContainsKey(channelId);
 
@@ -227,24 +230,23 @@ public sealed class OverlayState
             _unread[message.ChannelId] = UnreadIn(message.ChannelId) + 1;
             if (mentioned)
             {
-                _mentioned.Add(message.ChannelId);
+                _mentioned[message.ChannelId] = _mentioned.GetValueOrDefault(message.ChannelId) + 1;
             }
 
             changed |= Changed.Unread;
         }
 
         var channel = _channels.FirstOrDefault(c => c.Id == message.ChannelId)?.Name ?? "a channel";
+        // What pops up: anything that pings you, and every message in a 🔔 channel. Everything else is only counted
+        // (the badges, and the number on the island), so a busy server doesn't keep interrupting the game.
         Toast? toast = null;
         if (mentioned)
         {
             toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, message.ChannelId);
         }
-        else if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id)
+        else if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id && LoudChannels.Contains(message.ChannelId))
         {
-            // Any new message you're not looking at (another channel, or anything while the overlay is hidden) pops up
-            // quietly; 🔔 channels pop up with the chime, like mentions.
-            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content),
-                Important: LoudChannels.Contains(message.ChannelId), ChannelId: message.ChannelId);
+            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, ChannelId: message.ChannelId);
         }
 
         return new FrameResult(changed, toast);

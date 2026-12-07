@@ -135,15 +135,21 @@ public sealed class OverlayClientTests : IDisposable
         Assert.Equal((result, newCaret), MentionDraft.Insert(text, start, caret, "sielski666"));
 
     [Fact]
-    public void New_messages_elsewhere_pop_up_quietly_and_bell_channels_chime()
+    public void Only_bell_channels_and_mentions_pop_up_everything_else_is_counted()
     {
         var state = NewState();
-        Assert.Equal(new Toast("Pilot 7 in #ops", "anything", false, "2"), state.Apply(F(Msg("10", "2", "7", "anything"))).Toast);
+        Assert.Null(state.Apply(F(Msg("10", "2", "7", "anything"))).Toast);       // bell off: counted only
+        Assert.Equal(1, state.UnreadIn("2"));
+
+        state.LoudChannels.Add("2");
+        Assert.Equal(new Toast("Pilot 7 in #ops", "again", true, "2"), state.Apply(F(Msg("13", "2", "7", "again"))).Toast);
         Assert.Null(state.Apply(F(Msg("11", "2", "42", "my own"))).Toast);
         Assert.Null(state.Apply(F(Msg("12", "1", "7", "in the open channel"))).Toast);
 
-        state.LoudChannels.Add("2");
-        Assert.True(state.Apply(F(Msg("13", "2", "7", "again"))).Toast?.Important);
+        state.LoudChannels.Clear();
+        var ping = Msg("14", "2", "7", "@vex_sc").Replace("\"embeds\":[]", "\"embeds\":[],\"mentionUserIds\":[\"42\"]");
+        Assert.True(state.Apply(F(ping)).Toast?.Important);                        // mentions always pop
+        Assert.Equal(1, state.TotalMentions);
     }
 
     [Fact]
