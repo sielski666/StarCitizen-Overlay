@@ -326,6 +326,14 @@ public sealed class OverlayVisibilityTests
         Assert.Equal(expected, OverlayVisibility.ShouldShow(hiddenByKey, autoHide, gameRunning, inFront));
 
     [Fact]
+    public void Asking_for_it_brings_it_back_even_when_you_clicked_away_from_the_game()
+    {
+        Assert.False(OverlayVisibility.ShouldShow(false, true, true, false));                     // clicked onto the desktop
+        Assert.True(OverlayVisibility.ShouldShow(false, true, true, false, shownAnyway: true));    // F9 / tray / island
+        Assert.False(OverlayVisibility.ShouldShow(true, true, true, false, shownAnyway: true));   // but F9 to hide still wins
+    }
+
+    [Fact]
     public void Hide_key_and_auto_hide_have_sensible_defaults()
     {
         var settings = new OverlaySettings();

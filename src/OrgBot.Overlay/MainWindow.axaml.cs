@@ -248,11 +248,28 @@ public sealed partial class MainWindow : Window
             _gameRunning = WindowsOverlay.Supported && IsGameRunning();
         }
 
-        var front = WindowsOverlay.ForegroundProcessId();
-        var gameOrUsInFront = front == _ownProcessId || (front != 0 && IsGame(front));
-        ApplyShown(OverlayVisibility.ShouldShow(_hiddenByKey, _settings.AutoHide, _gameRunning, gameOrUsInFront));
-        ApplyIsland(_hiddenByKey && _settings.Island);
+        UpdateVisibility();
     }
+
+    /// <summary>Shows or hides the overlay (and the island) for the current state: F9, and whether you're in the game.</summary>
+    private void UpdateVisibility()
+    {
+        var front = WindowsOverlay.ForegroundProcessId();
+        var gameInFront = front != 0 && front != _ownProcessId && IsGame(front);
+        var gameOrUsInFront = front == _ownProcessId || gameInFront;
+        if (gameInFront)
+        {
+            _shownAnyway = false; // back in the game: hiding when you click away works as normal again
+        }
+
+        ApplyShown(OverlayVisibility.ShouldShow(_hiddenByKey, _settings.AutoHide, _gameRunning, gameOrUsInFront, _shownAnyway));
+
+        // The island stands in whenever the overlay is out of sight, however it got there, so there's always a way back.
+        ApplyIsland(!_shown && _settings.Island);
+    }
+
+    /// <summary>Shown on request while you're not in the game (see <see cref="OverlayVisibility.ShouldShow"/>).</summary>
+    private bool _shownAnyway;
 
     /// <summary>The island stands in for the overlay whenever it's hidden with F9 (or the tray icon).</summary>
     private void ApplyIsland(bool shown)
@@ -275,9 +292,9 @@ public sealed partial class MainWindow : Window
                         _vm.OpenToastCommand.Execute(toast);
                     }
 
-                    if (_hiddenByKey)
+                    if (!_shown)
                     {
-                        ToggleHidden();
+                        ToggleHidden(); // shows it, whether it was hidden with F9 or by clicking away from the game
                     }
                 };
             }
@@ -303,17 +320,30 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>Whether the overlay is hidden with F9 (or the tray icon).</summary>
-    public bool HiddenByKey => _hiddenByKey;
+    /// <summary>Whether the overlay is out of sight (hidden with F9, or because you clicked away from the game).</summary>
+    public bool HiddenByKey => !_shown;
 
-    /// <summary>Hides or shows the overlay, like F9. Used by the tray icon.</summary>
+    /// <summary>
+    /// F9, the tray icon and the island: hides the overlay if it's on screen, otherwise brings it back, including when
+    /// it went away because you clicked out of the game (it then stays until you're back in the game).
+    /// </summary>
     public void ToggleHidden()
     {
-        _hiddenByKey = !_hiddenByKey;
-        HiddenChanged?.Invoke();
+        if (_shown)
+        {
+            _hiddenByKey = true;
+            _shownAnyway = false;
+        }
+        else
+        {
+            _hiddenByKey = false;
+            _shownAnyway = true;
+        }
+
+        UpdateVisibility(); // now rather than on the next tick
     }
 
-    /// <summary>Raised when the overlay is hidden or shown with F9 or the tray icon.</summary>
+    /// <summary>Raised when the overlay comes on or goes off screen, for whatever reason.</summary>
     public event Action? HiddenChanged;
 
     private void ApplyShown(bool shown)
@@ -325,6 +355,7 @@ public sealed partial class MainWindow : Window
 
         _shown = shown;
         _vm.Away = !shown;
+        HiddenChanged?.Invoke(); // the tray's Show/Hide label
         if (_portal?.TryGetPlatformHandle()?.Handle is { } portalHandle && !WindowsOverlay.SetShown(portalHandle, shown))
         {
             _portal.Opacity = shown ? 1 : 0;
