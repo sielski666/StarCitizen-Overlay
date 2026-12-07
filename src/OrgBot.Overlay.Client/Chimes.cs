@@ -8,15 +8,15 @@ public static class Chimes
 {
     public const int SampleRate = 44100;
 
-    /// <summary>Two rising notes (E6 then A6): somebody wants you.</summary>
-    public static byte[] Mention { get; } = Wav([(1318.5, 0.00, 0.30, 0.55), (1760.0, 0.11, 0.45, 0.55)], 0.60);
+    /// <summary>Two rising notes (A5 then D6), soft-edged: somebody wants you.</summary>
+    public static byte[] Mention { get; } = Wav([(880.0, 0.00, 0.40, 0.42), (1174.7, 0.13, 0.55, 0.42)], 0.75);
 
-    /// <summary>One lower, quieter note (C6): something new in a channel you're watching.</summary>
-    public static byte[] Bell { get; } = Wav([(1046.5, 0.00, 0.40, 0.38)], 0.45);
+    /// <summary>One lower, quieter note (E5): something new in a channel you're watching.</summary>
+    public static byte[] Bell { get; } = Wav([(659.3, 0.00, 0.45, 0.40)], 0.50);
 
     /// <summary>
     /// A 16-bit mono WAV of bell-like notes: (frequency Hz, start s, ring time s, loudness 0-1). Each note has a
-    /// quick fade-in (no click), a little of its octave for shimmer, and dies away exponentially.
+    /// quick fade-in (no click), a touch of its octave for warmth, and dies away exponentially.
     /// </summary>
     public static byte[] Wav(IReadOnlyList<(double Hz, double Start, double Ring, double Volume)> notes, double seconds)
     {
@@ -28,9 +28,9 @@ public static class Chimes
             for (var i = from; i < count; i++)
             {
                 var t = (double)(i - from) / SampleRate;
-                var attack = Math.Min(1, t / 0.004);
+                var attack = Math.Min(1, t / 0.012); // a gentle start: a hard one sounds like a click
                 var decay = Math.Exp(-t * 5.0 / ring);
-                mix[i] += volume * attack * decay * (Math.Sin(2 * Math.PI * hz * t) + 0.25 * Math.Sin(4 * Math.PI * hz * t)) / 1.25;
+                mix[i] += volume * attack * decay * (Math.Sin(2 * Math.PI * hz * t) + 0.08 * Math.Sin(4 * Math.PI * hz * t)) / 1.08;
             }
         }
 

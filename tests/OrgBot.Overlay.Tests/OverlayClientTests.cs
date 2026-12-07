@@ -63,7 +63,7 @@ public sealed class OverlayClientTests : IDisposable
         state.Away = false;
         state.Select("1"); // back on screen
         Assert.Equal(0, state.TotalUnread);
-        Assert.Null(state.Apply(F(Msg("11", "1", "7", "o7"))).Toast);
+        Assert.True(state.Apply(F(Msg("11", "1", "7", "o7"))).Toast?.SoundOnly); // 🔔 still rings, no pop-up
     }
 
     [Theory]
@@ -143,8 +143,12 @@ public sealed class OverlayClientTests : IDisposable
 
         state.LoudChannels.Add("2");
         Assert.Equal(new Toast("Pilot 7 in #ops", "again", true, "2"), state.Apply(F(Msg("13", "2", "7", "again"))).Toast);
-        Assert.Null(state.Apply(F(Msg("11", "2", "42", "my own"))).Toast);
-        Assert.Null(state.Apply(F(Msg("12", "1", "7", "in the open channel"))).Toast);
+        Assert.NotNull(state.Apply(F(Msg("11", "2", "42", "my own, typed in Discord"))).Toast);
+        Assert.Null(state.Apply(F(Msg("15", "2", "42", "sent from here").Replace("\"viaOverlay\":false", "\"viaOverlay\":true"))).Toast);
+        Assert.Null(state.Apply(F(Msg("12", "1", "7", "open channel, no bell"))).Toast);
+        state.LoudChannels.Add("1");
+        Assert.True(state.Apply(F(Msg("16", "1", "7", "open channel, bell on"))).Toast?.SoundOnly); // rings, no pop-up
+        state.LoudChannels.Remove("1");
 
         state.LoudChannels.Clear();
         var ping = Msg("14", "2", "7", "@vex_sc").Replace("\"embeds\":[]", "\"embeds\":[],\"mentionUserIds\":[\"42\"]");

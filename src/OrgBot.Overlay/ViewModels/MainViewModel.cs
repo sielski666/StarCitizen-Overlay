@@ -1367,6 +1367,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void ShowToast(Toast toast)
     {
+        if (toast.SoundOnly)
+        {
+            if (SoundFor(toast, _settings) is { } only)
+            {
+                WindowsOverlay.Play(only);
+            }
+
+            return;
+        }
+
         var item = new ToastItem(toast);
         if (toast.ChannelId is { } channelId)
         {

@@ -23,7 +23,8 @@ public enum Changed
 
 /// <summary>A pop-up for the member. <see cref="Important"/> ones (mentions, level-ups) also play a sound.</summary>
 /// <param name="Mention">It pings you (its own sound), rather than a message in a 🔔 channel.</param>
-public sealed record Toast(string Title, string Text, bool Important = false, string? ChannelId = null, bool Mention = false);
+/// <param name="SoundOnly">Just the sound: you're already looking at the channel, so no pop-up.</param>
+public sealed record Toast(string Title, string Text, bool Important = false, string? ChannelId = null, bool Mention = false, bool SoundOnly = false);
 
 public sealed record FrameResult(Changed Changed, Toast? Toast = null)
 {
@@ -245,9 +246,12 @@ public sealed class OverlayState
         {
             toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, message.ChannelId, Mention: true);
         }
-        else if (!Reading(message.ChannelId) && message.AuthorId != Me?.Id && LoudChannels.Contains(message.ChannelId))
+        else if (LoudChannels.Contains(message.ChannelId) && !(message.AuthorId == Me?.Id && message.ViaOverlay))
         {
-            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true, ChannelId: message.ChannelId);
+            // 🔔: every new message rings, even in the open channel (in game you may not be looking at the overlay);
+            // only what you sent from this overlay stays quiet. No pop-up if it's already on screen in front of you.
+            toast = new Toast($"{message.AuthorName} in #{channel}", Snip(message.Content), Important: true,
+                ChannelId: message.ChannelId, SoundOnly: Reading(message.ChannelId));
         }
 
         return new FrameResult(changed, toast);
