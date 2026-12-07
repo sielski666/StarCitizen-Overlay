@@ -42,6 +42,8 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
 - **F10** switches between *click-through* (the mouse goes to the game) and *interactive* (use the overlay). Drag the
   header to move it, the corner to resize it, and **GLASS − / +** to make it more or less see-through.
 - **F9** hides or shows the whole overlay.
+- **Tray icon:** while the overlay runs, its icon sits in the system tray (by the clock). Click it to hide or show the
+  overlay, like F9; right-click for **Members Portal** and **Quit**. The app has its own icon in the taskbar and Alt-Tab too.
 - **Auto-hide:** while Star Citizen is running, the overlay hides when you alt-tab to another program and comes back when
   you return to the game. When the game isn't running it stays on the desktop. The keys (`ToggleKey`, `HideKey`, as
   Windows virtual-key codes), `AutoHide` and `GameProcess` can be changed in `settings.json`.
@@ -49,7 +51,8 @@ the top. Run the game in **Borderless** mode, or the game draws over it.
 - Tabs for features the org has switched off are hidden, and appear as soon as an admin switches them on.
 
 **Sign-in:** enter the bot's address and press **Sign in with Discord**. The browser opens, you approve, and the overlay
-remembers you for 7 days. The token is stored encrypted for your Windows user, in `%APPDATA%\OrgBotOverlay\settings.json`.
+remembers you for 7 days. If something goes wrong in the browser, the overlay shows why, and **Try again** (or
+**Cancel sign-in**) works straight away: no need to restart the overlay. The token is stored encrypted for your Windows user, in `%APPDATA%\OrgBotOverlay\settings.json`.
 For sign-in to work, the bot needs `Auth:ClientId`, `Auth:ClientSecret` and `Auth:RedirectUri` set, and it must be reachable
 from members' PCs (`Urls`, normally behind HTTPS). Step by step: the bot's repository, [StarCitizen-Discord-OrgBot](https://github.com/sielski666/StarCitizen-Discord-OrgBot) (`docs/START-HERE.md`, `docs/FLY.md`).
 

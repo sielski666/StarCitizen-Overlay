@@ -201,6 +201,28 @@ public sealed class OverlayClientTests : IDisposable
     }
 
     [Fact]
+    public async Task A_sign_in_the_bot_refused_ends_at_once_with_its_reason()
+    {
+        using var login = new LoopbackLogin(new Uri("https://bot.example.com/"));
+        var waiting = login.WaitForTokenAsync(TimeSpan.FromSeconds(10));
+        using var browser = new HttpClient(new HttpClientHandler { UseProxy = false }) { BaseAddress = new Uri($"http://127.0.0.1:{login.Port}/") };
+        Assert.Contains("fetch('/error'", await browser.GetStringAsync("done"));
+        await browser.PostAsync("error", new StringContent("Sign-in isn't set up on this bot yet."));
+        var failed = await Assert.ThrowsAsync<SignInFailedException>(() => waiting);
+        Assert.Equal("Sign-in isn't set up on this bot yet.", failed.Message);
+    }
+
+    [Fact]
+    public async Task A_waiting_sign_in_can_be_cancelled()
+    {
+        using var login = new LoopbackLogin(new Uri("https://bot.example.com/"));
+        using var cancel = new CancellationTokenSource();
+        var waiting = login.WaitForTokenAsync(TimeSpan.FromSeconds(10), cancel.Token);
+        await cancel.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => waiting);
+    }
+
+    [Fact]
     public async Task Sign_in_gives_up_after_the_timeout()
     {
         using var login = new LoopbackLogin(new Uri("https://bot.example.com/"));

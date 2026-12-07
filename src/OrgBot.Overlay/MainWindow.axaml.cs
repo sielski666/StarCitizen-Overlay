@@ -138,7 +138,7 @@ public sealed partial class MainWindow : Window
         var hideDown = WindowsOverlay.IsKeyDown(_settings.HideKey);
         if (hideDown && !_hideKeyWasDown)
         {
-            _hiddenByKey = !_hiddenByKey;
+            ToggleHidden();
         }
 
         _hideKeyWasDown = hideDown;
@@ -154,6 +154,19 @@ public sealed partial class MainWindow : Window
         var gameOrUsInFront = front == _ownProcessId || (front != 0 && IsGame(front));
         ApplyShown(OverlayVisibility.ShouldShow(_hiddenByKey, _settings.AutoHide, _gameRunning, gameOrUsInFront));
     }
+
+    /// <summary>Whether the overlay is hidden with F9 (or the tray icon).</summary>
+    public bool HiddenByKey => _hiddenByKey;
+
+    /// <summary>Hides or shows the overlay, like F9. Used by the tray icon.</summary>
+    public void ToggleHidden()
+    {
+        _hiddenByKey = !_hiddenByKey;
+        HiddenChanged?.Invoke();
+    }
+
+    /// <summary>Raised when the overlay is hidden or shown with F9 or the tray icon.</summary>
+    public event Action? HiddenChanged;
 
     private void ApplyShown(bool shown)
     {

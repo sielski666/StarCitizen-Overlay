@@ -3,6 +3,7 @@
         xmlns:platform="using:OrgBot.Overlay.Platform"
         x:Class="OrgBot.Overlay.PortalWindow"
         Title="Members Portal"
+        Icon="/Assets/AppIcon.ico"
         Width="1280" Height="860" MinWidth="520" MinHeight="400"
         SystemDecorations="None"
         Topmost="True"

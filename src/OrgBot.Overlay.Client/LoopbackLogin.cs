@@ -51,6 +51,14 @@ public sealed class LoopbackLogin : IDisposable
                         return token;
                     }
                 }
+                else if (path == "/error" && context.Request.HttpMethod == "POST")
+                {
+                    // The bot sent the browser back with a reason it couldn't sign the member in.
+                    using var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8);
+                    var reason = (await reader.ReadToEndAsync(timer.Token)).Trim();
+                    await RespondAsync(context, 200, "text/plain", "ok");
+                    throw new SignInFailedException(reason.Length is > 0 and <= 500 ? reason : "The bot couldn't sign you in.");
+                }
                 else if (path == "/done")
                 {
                     await RespondAsync(context, 200, "text/html", DonePage);
@@ -92,12 +100,21 @@ public sealed class LoopbackLogin : IDisposable
         <style>body{background:#0b1118;color:#cfe8f5;font:16px system-ui;display:grid;place-items:center;height:100vh;margin:0}
         div{border:1px solid #2bd4ff55;padding:32px 40px;background:#101a24}</style></head>
         <body><div id="m">Signing you in…</div><script>
-        const t = new URLSearchParams(location.hash.slice(1)).get('token');
+        const h = new URLSearchParams(location.hash.slice(1));
+        const t = h.get('token'), e = h.get('error');
         const m = document.getElementById('m');
-        if (!t) { m.textContent = 'Sign-in failed: no token came back. Try again from the overlay.'; }
+        if (e) {
+          m.textContent = 'Sign-in didn\'t work: ' + e + ' The overlay shows this too; you can close this tab.';
+          history.replaceState(null, '', '/done');
+          fetch('/error', { method: 'POST', body: e }).catch(() => {});
+        }
+        else if (!t) { m.textContent = 'Sign-in failed: no token came back. Try again from the overlay.'; }
         else fetch('/token', { method: 'POST', body: t })
           .then(() => { m.textContent = 'Signed in. You can close this tab and go back to the game.'; history.replaceState(null, '', '/done'); })
           .catch(() => { m.textContent = 'The overlay stopped waiting. Press Sign in again.'; });
         </script></body></html>
         """;
 }
+
+/// <summary>The bot said why it couldn't sign the member in (the message is meant for them).</summary>
+public sealed class SignInFailedException(string message) : Exception(message);

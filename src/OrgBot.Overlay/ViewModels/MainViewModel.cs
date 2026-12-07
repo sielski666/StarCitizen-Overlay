@@ -225,7 +225,23 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private bool CanSignIn() => !Working && OverlaySettings.Normalize(ServerUrl).Length > 0;
+    // Sign in can always be pressed again while the browser is open: a sign-in that went wrong in the browser (or a
+    // tab closed by mistake) doesn't leave the overlay stuck waiting until it times out.
+    private bool CanSignIn() => OverlaySettings.Normalize(ServerUrl).Length > 0;
+
+    private CancellationTokenSource? _signIn;
+
+    /// <summary>The sign-in button's label: "Try again" while an earlier sign-in is still waiting for the browser.</summary>
+    public string SignInLabel => Working ? "Try again" : "Sign in with Discord";
+
+    partial void OnWorkingChanged(bool value) => OnPropertyChanged(nameof(SignInLabel));
+
+    [RelayCommand]
+    private void CancelSignIn()
+    {
+        _signIn?.Cancel();
+        LoginMessage = "Sign-in cancelled.";
+    }
 
     [RelayCommand(CanExecute = nameof(CanSignIn))]
     private async Task SignInAsync()
@@ -238,24 +254,43 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        _signIn?.Cancel(); // an earlier attempt still waiting for the browser gives way to this one
+        var attempt = _signIn = new CancellationTokenSource();
         Working = true;
         try
         {
             using var login = new LoopbackLogin(server);
             LoginMessage = "Your browser opened: sign in with Discord there, then come back.";
             LoopbackLogin.OpenInBrowser(login.LoginUrl);
-            var token = await login.WaitForTokenAsync(TimeSpan.FromMinutes(5));
+            var token = await login.WaitForTokenAsync(TimeSpan.FromMinutes(5), attempt.Token);
             _settings.Token = token;
             _save(_settings);
             await ConnectAsync(server, token);
         }
+        catch (OperationCanceledException) when (attempt.IsCancellationRequested)
+        {
+            // Replaced by a newer attempt, or cancelled: that one says what's going on.
+        }
         catch (Exception e)
         {
-            LoginMessage = e is TimeoutException ? e.Message : $"Sign-in didn't work: {e.Message}";
+            if (_signIn == attempt)
+            {
+                LoginMessage = e switch
+                {
+                    TimeoutException or SignInFailedException => e.Message,
+                    _ => $"Sign-in didn't work: {e.Message}",
+                };
+            }
         }
         finally
         {
-            Working = false;
+            if (_signIn == attempt)
+            {
+                _signIn = null;
+                Working = false;
+            }
+
+            attempt.Dispose();
         }
     }
 

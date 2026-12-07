@@ -4,6 +4,7 @@
         x:Class="OrgBot.Overlay.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="OrgBot Overlay"
+        Icon="/Assets/AppIcon.ico"
         Width="420" Height="620" MinWidth="340" MinHeight="380"
         SystemDecorations="None"
         Topmost="True"
@@ -308,7 +309,9 @@
                      Text="Your org's channels, voice, jobs and account, right on top of the game. Enter the bot's address; your admin has it. The Portal tab works without this." />
           <TextBox Text="{Binding ServerUrl}" Watermark="Bot address, e.g. orgbot.example.com" />
           <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
-                  Content="Sign in with Discord" Command="{Binding SignInCommand}" />
+                  Content="{Binding SignInLabel}" Command="{Binding SignInCommand}" />
+          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,8"
+                  Content="Cancel sign-in" Command="{Binding CancelSignInCommand}" IsVisible="{Binding Working}" />
           <TextBlock Classes="amber" FontSize="12" TextWrapping="Wrap" Text="{Binding LoginMessage}"
                      IsVisible="{Binding LoginMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <Border Classes="card" Padding="12,10">
