@@ -7,10 +7,13 @@ The Discord bot it talks to lives in its own repository:
 [sielski666/StarCitizen-Discord-OrgBot](https://github.com/sielski666/StarCitizen-Discord-OrgBot). The **Portal** tab works
 without the bot; comms, voice and the rest need a member signed in to the bot.
 
+**New here? Read the [features guide](docs/FEATURES.md)** for setup, sign-in and how every feature works.
+
 ## Download
 
-Members just need `OrgBotOverlay.exe` (one file, no install, .NET not needed). Build it with `publish.ps1` (Windows) or
-`publish.sh`, below, and share the zip.
+Members just need `OrgBotOverlay.exe` (one file, no install, .NET not needed). Get it from the
+[latest release](https://github.com/sielski666/StarCitizen-Overlay/releases/latest), unzip it into a folder you own, run
+it, and sign in with the bot address `starcitizen-discord-orgbot.fly.dev`. It keeps itself up to date.
 
 ## What it does
 
