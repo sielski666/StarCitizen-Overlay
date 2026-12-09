@@ -76,11 +76,22 @@ public sealed class OverlaySettings
 
     /// <summary>
     /// How big the overlay grows while the PORTAL, UEX or ERKUL tab shows its page (screen units). Empty until it's
-    /// resized on one of those tabs: it then grows to the first-time site size (<see cref="PortalDefaultSize"/>).
+    /// resized on one of those tabs: it then grows to <see cref="SiteTabSize"/>. (Named Dock*, not Site*, so sizes
+    /// saved by 1.3.9–1.3.11, when the default was narrower, are left behind.)
     /// </summary>
-    public double? SiteWidth { get; set; }
+    public double? DockWidth { get; set; }
 
-    public double? SiteHeight { get; set; }
+    public double? DockHeight { get; set; }
+
+    /// <summary>
+    /// How wide the overlay grows for a site tab: wide enough for UEX's price tables (its full desktop layout), or most
+    /// of a smaller screen.
+    /// </summary>
+    public const double SiteTabWidth = 1880;
+
+    /// <summary>The overlay's size on a site tab, in screen units, for a screen work area of the given size.</summary>
+    public static (double Width, double Height) SiteTabSize(double areaWidth, double areaHeight) =>
+        (Math.Min(SiteTabWidth, areaWidth * 0.94), areaHeight * PortalScreenShare);
 
     /// <summary>Where the other websites' windows (UEX, Erkul) were last left, by <see cref="WebSite.Key"/>.</summary>
     public Dictionary<string, WebPlace> WebPlaces { get; set; } = new();

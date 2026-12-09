@@ -45,6 +45,8 @@ public sealed class PortalTests
             Assert.InRange(OverlaySettings.PortalScreenShare, 0.7, 0.95);
             Assert.Equal((1320d, 1440 * OverlaySettings.PortalScreenShare), OverlaySettings.PortalDefaultSize(2560, 1440)); // big screen: the site's width
             Assert.Equal(1366 * 0.9, OverlaySettings.PortalDefaultSize(1366, 728).Width);                                    // small laptop: most of it
+            Assert.Equal(1880d, OverlaySettings.SiteTabSize(2560, 1440).Width);   // site tabs: room for UEX's tables
+            Assert.Equal(1920 * 0.94, OverlaySettings.SiteTabSize(1920, 1040).Width); // 1080p: nearly all of it
 
             fresh.PortalLeft = 100;
             fresh.PortalTop = 50;

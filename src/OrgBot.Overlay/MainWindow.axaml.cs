@@ -103,8 +103,8 @@ public sealed partial class MainWindow : Window
             if (_normalPlace is not null && !_resizingForSite)
             {
                 // Resized by hand on a site tab: that's the size sites get from now on.
-                _settings.SiteWidth = Width;
-                _settings.SiteHeight = Height;
+                _settings.DockWidth = Width;
+                _settings.DockHeight = Height;
             }
 
             PlaceDockSoon();
@@ -257,9 +257,9 @@ public sealed partial class MainWindow : Window
 
         var area = screen.WorkingArea;
         var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
-        var (firstWidth, firstHeight) = OverlaySettings.PortalDefaultSize(area.Width / scale, area.Height / scale);
-        var width = Math.Clamp(_settings.SiteWidth ?? firstWidth, Math.Max(MinWidth, Width), area.Width / scale);
-        var height = Math.Clamp(_settings.SiteHeight ?? Math.Max(firstHeight, Height), MinHeight, area.Height / scale);
+        var (firstWidth, firstHeight) = OverlaySettings.SiteTabSize(area.Width / scale, area.Height / scale);
+        var width = Math.Clamp(_settings.DockWidth ?? firstWidth, Math.Max(MinWidth, Width), area.Width / scale);
+        var height = Math.Clamp(_settings.DockHeight ?? Math.Max(firstHeight, Height), MinHeight, area.Height / scale);
 
         // Keep the overlay's top-left corner where it is, unless that would push it off the screen.
         var x = Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - (int)(width * scale)));
