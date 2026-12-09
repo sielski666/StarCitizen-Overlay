@@ -10,9 +10,10 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            // Drawn on the CPU, not the graphics card. Avalonia's GPU layer is an unsigned DLL that Smart App Control
-            // blocks, and a panel this size draws fast enough without it (it also leaves the GPU to the game).
-            .With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] })
+            // Drawn on the graphics card through the driver's own OpenGL (Wgl), or on the CPU if that can't start.
+            // Avalonia's usual GPU layer (ANGLE) is an unsigned DLL that Smart App Control blocks, so it's left out.
+            // Either way the overlay only redraws when something on it changes.
+            .With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Wgl, Win32RenderingMode.Software] })
             .WithInterFont()
             .LogToTrace();
 }
