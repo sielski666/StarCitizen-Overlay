@@ -87,7 +87,7 @@
         <Path Data="M9,0 L9,9 L0,9" Stroke="#664FC3D1" StrokeThickness="1.5" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
 
         <!-- Tabs in a slim row across the top. The bot's tabs show once signed in; the portal works without the bot. -->
-        <TabControl TabStripPlacement="Top" SelectedIndex="{Binding Tab}">
+        <TabControl Name="Tabs" TabStripPlacement="Top" SelectedIndex="{Binding Tab}">
 
           <TabItem IsVisible="{Binding HasComms}">
             <TabItem.Header>
@@ -106,17 +106,15 @@
               <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
                 <Button Classes="icon" Content="☰" Command="{Binding ToggleChannelDrawerCommand}" Padding="8,4" Margin="0,0,6,0"
                         ToolTip.Tip="Channels (Ctrl+K)" VerticalAlignment="Center" />
-                <Button Grid.Column="1" Classes="title" Command="{Binding ToggleChannelDrawerCommand}" ToolTip.Tip="Switch channel (Ctrl+K)">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
+                <!-- Just the name: only the ☰ button opens the channel list. -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,0,0">
                     <TextBlock Classes="mono glow" Text="{Binding ChannelTitle}" FontSize="13.5" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Classes="dim" Text="▾" VerticalAlignment="Center" />
                     <Border Classes="badge" VerticalAlignment="Center" IsVisible="{Binding HasUnreadChannels}"
                             ToolTip.Tip="Unread in other channels">
                       <TextBlock Text="{Binding UnreadTotal}" />
                     </Border>
-                  </StackPanel>
-                </Button>
+                </StackPanel>
                 <ToggleButton Grid.Column="2" Classes="bell" Margin="6,0,0,0" Content="🔔" IsChecked="{Binding IsLoud}"
                               ToolTip.Tip="Chime on every message in this channel (otherwise only when you're mentioned)" />
               </Grid>
@@ -473,7 +471,7 @@
             </ScrollViewer>
           </TabItem>
 
-          <!-- The org's members website. Opens in its own window: no bot needed. -->
+          <!-- The org's members website, shown right in the tab (MainWindow docks the page over it). No bot needed. -->
           <TabItem IsVisible="{Binding HasPortal}">
             <TabItem.Header>
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -491,17 +489,16 @@
                   </StackPanel>
                 </Border>
                 <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
-                        Content="Open the portal" Command="{Binding OpenPortalCommand}" />
+                        Content="Pop out into its own window" Command="{Binding OpenPortalCommand}" />
                 <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead" Command="{Binding OpenPortalInBrowserCommand}" />
                 <Border Classes="card" Padding="12,10">
-                  <TextBlock Classes="dim" TextWrapping="Wrap"
-                             Text="The portal opens in its own window on top of the game. Press Login with Discord on the site the first time; it remembers you after that. F9 hides it along with the overlay." />
+                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SiteTabNote}" />
                 </Border>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
 
-          <!-- UEX: a community website, in its own window like the portal. No bot needed. -->
+          <!-- UEX: a community website, shown in the tab like the portal. No bot needed. -->
           <TabItem>
             <TabItem.Header>
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -520,17 +517,17 @@
                   </StackPanel>
                 </Border>
                 <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
-                        Content="Open UEX" Command="{Binding OpenSiteCommand}" CommandParameter="uex" />
+                        Content="Pop out into its own window" Command="{Binding OpenSiteCommand}" CommandParameter="uex" />
                 <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead"
                         Command="{Binding OpenSiteInBrowserCommand}" CommandParameter="uex" />
                 <Border Classes="card" Padding="12,10">
-                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="UEX opens in its own window on top of the game. If you log in on the site, it remembers you next time. F9 hides it along with the overlay." />
+                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SiteTabNote}" />
                 </Border>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
 
-          <!-- Erkul: a community website, in its own window like the portal. No bot needed. -->
+          <!-- Erkul: a community website, shown in the tab like the portal. No bot needed. -->
           <TabItem>
             <TabItem.Header>
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -549,11 +546,11 @@
                   </StackPanel>
                 </Border>
                 <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
-                        Content="Open Erkul" Command="{Binding OpenSiteCommand}" CommandParameter="erkul" />
+                        Content="Pop out into its own window" Command="{Binding OpenSiteCommand}" CommandParameter="erkul" />
                 <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead"
                         Command="{Binding OpenSiteInBrowserCommand}" CommandParameter="erkul" />
                 <Border Classes="card" Padding="12,10">
-                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="Erkul opens in its own window on top of the game, so you can check a fit while you stand at the terminal. F9 hides it along with the overlay." />
+                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SiteTabNote}" />
                 </Border>
               </StackPanel>
             </ScrollViewer>

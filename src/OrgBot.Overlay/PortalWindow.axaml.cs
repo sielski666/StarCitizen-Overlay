@@ -14,8 +14,13 @@ public sealed partial class PortalWindow : Window
 {
     public WebSite Site => _site;
 
+    /// <summary>The pop-out button on a docked site: the overlay opens the site in its own window.</summary>
+    public event Action? PopOutRequested;
+
     private readonly OverlaySettings _settings;
     private readonly WebSite _site;
+
+    private readonly bool _docked;
 
     // For the XAML previewer.
     public PortalWindow() : this(new OverlaySettings(), WebSite.Uex, null)
@@ -23,13 +28,32 @@ public sealed partial class PortalWindow : Window
     }
 
     /// <param name="overlay">The overlay window: the site first opens on the same screen.</param>
-    public PortalWindow(OverlaySettings settings, WebSite site, Window? overlay)
+    /// <param name="docked">
+    /// Shown inside the overlay's tab (the overlay places and sizes it over the tab's space): no title bar to drag,
+    /// no close or maximise, and a pop-out button to open the site in its own window instead.
+    /// </param>
+    public PortalWindow(OverlaySettings settings, WebSite site, Window? overlay, bool docked = false)
     {
         _settings = settings;
         _site = site;
+        _docked = docked;
         InitializeComponent();
 
-        PlaceWindow(overlay);
+        if (docked)
+        {
+            ShowInTaskbar = false;
+            CanResize = false;
+            MaximiseButton.IsVisible = CloseButton.IsVisible = SafeModeToggle.IsVisible = false;
+            PopOutButton.IsVisible = true;
+            Footer.IsVisible = false;
+            Frame.BorderThickness = new Thickness(0);
+            PopOutButton.Click += (_, _) => PopOutRequested?.Invoke();
+        }
+        else
+        {
+            PlaceWindow(overlay);
+        }
+
         PortalTitle.Text = site.Name.ToUpperInvariant();
         Title = site.Name;
         PortalAddress.Text = site.Address.Host;
@@ -43,7 +67,7 @@ public sealed partial class PortalWindow : Window
 
         Header.PointerPressed += (_, e) =>
         {
-            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (!_docked && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             {
                 BeginMoveDrag(e);
             }
@@ -71,7 +95,13 @@ public sealed partial class PortalWindow : Window
         LogText.Text = $"Details for whoever helps you: {WebView2Host.LogFile}";
         CloseButton.Click += (_, _) => Close();
         MaximiseButton.Click += (_, _) => ToggleMaximised();
-        Header.DoubleTapped += (_, _) => ToggleMaximised();
+        Header.DoubleTapped += (_, _) =>
+        {
+            if (!_docked)
+            {
+                ToggleMaximised();
+            }
+        };
 
         Web.PageChanged += () =>
         {
@@ -197,6 +227,12 @@ public sealed partial class PortalWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
+        if (_docked)
+        {
+            base.OnClosing(e); // the overlay decides where a docked site goes: nothing to remember
+            return;
+        }
+
         var normal = WindowState == WindowState.Normal
             ? new WebPlace { Left = Position.X, Top = Position.Y, Width = Width, Height = Height }
             : null;

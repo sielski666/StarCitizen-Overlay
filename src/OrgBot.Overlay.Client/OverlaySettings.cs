@@ -74,6 +74,14 @@ public sealed class OverlaySettings
     public bool HasSavedPortalPlace =>
         PortalLayout >= CurrentPortalLayout && PortalLeft is not null && PortalTop is not null && PortalWidth is not null && PortalHeight is not null;
 
+    /// <summary>
+    /// How big the overlay grows while the PORTAL, UEX or ERKUL tab shows its page (screen units). Empty until it's
+    /// resized on one of those tabs: it then grows to the first-time site size (<see cref="PortalDefaultSize"/>).
+    /// </summary>
+    public double? SiteWidth { get; set; }
+
+    public double? SiteHeight { get; set; }
+
     /// <summary>Where the other websites' windows (UEX, Erkul) were last left, by <see cref="WebSite.Key"/>.</summary>
     public Dictionary<string, WebPlace> WebPlaces { get; set; } = new();
 

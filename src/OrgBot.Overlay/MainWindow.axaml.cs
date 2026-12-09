@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using OrgBot.Overlay.Client;
 using OrgBot.Overlay.Platform;
 using OrgBot.Overlay.ViewModels;
@@ -22,7 +23,11 @@ public sealed partial class MainWindow : Window
     private bool _gameRunning;
     private int _gameCheckCountdown;
     private readonly int _ownProcessId = Environment.ProcessId;
-    private readonly Dictionary<string, PortalWindow> _sites = new(); // open website windows, by WebSite.Key
+    private readonly Dictionary<string, PortalWindow> _sites = new(); // popped-out website windows, by WebSite.Key
+    private readonly Dictionary<string, PortalWindow> _docked = new(); // pages shown in the PORTAL/UEX/ERKUL tabs
+    private PortalWindow? _dockShown;
+    private (PixelPoint Position, double Width, double Height)? _normalPlace; // the overlay's own size while grown
+    private bool _resizingForSite;
     private IslandWindow? _island;
     private bool _islandShown;
 
@@ -81,12 +86,29 @@ public sealed partial class MainWindow : Window
         vm.SiteRequested += ShowSite;
         vm.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName is nameof(MainViewModel.Tab) or nameof(MainViewModel.ClickThrough))
+            {
+                UpdateDock();
+            }
+
             if (e.PropertyName == nameof(MainViewModel.IsChannelDrawerOpen) && vm.IsChannelDrawerOpen)
             {
                 Dispatcher.UIThread.Post(() => ChannelSearchBox.Focus(), DispatcherPriority.Background);
             }
         };
         _keyPoll.Tick += (_, _) => PollToggleKey();
+        PositionChanged += (_, _) => PlaceDockSoon();
+        SizeChanged += (_, _) =>
+        {
+            if (_normalPlace is not null && !_resizingForSite)
+            {
+                // Resized by hand on a site tab: that's the size sites get from now on.
+                _settings.SiteWidth = Width;
+                _settings.SiteHeight = Height;
+            }
+
+            PlaceDockSoon();
+        };
 
         // The @ popup follows the text and caret; while it's open the arrow keys, Tab, Enter and Esc work it.
         DraftBox.PropertyChanged += (_, e) =>
@@ -135,7 +157,178 @@ public sealed partial class MainWindow : Window
     {
         base.OnOpened(e);
         _keyPoll.Start();
+        UpdateDock(); // starting on the portal tab shows the portal straight away
         await _vm.StartAsync();
+    }
+
+    // ---- website tabs (PORTAL, UEX, ERKUL) ---------------------------------------------------------------------------
+    //
+    // A web page can't be drawn inside the see-through overlay, so each site's page is its own frameless window
+    // (a docked PortalWindow) that sits exactly over the tab's space and moves and sizes with the overlay. While a site
+    // tab is open the overlay grows to site size; it shrinks back on the other tabs and in game mode (F10), when the
+    // page is hidden. Pages stay loaded in the background, so a tab comes back where it was left.
+
+    /// <summary>The site the overlay should be showing now, or null.</summary>
+    private WebSite? WantedSite => _vm.ClickThrough ? null : _vm.SiteForTab(_vm.Tab);
+
+    private void UpdateDock()
+    {
+        var site = WantedSite;
+        if (site is null)
+        {
+            _dockShown?.Hide();
+            _dockShown = null;
+            ShrinkFromSite();
+            return;
+        }
+
+        GrowForSite();
+        if (!_docked.TryGetValue(site.Key, out var page))
+        {
+            page = new PortalWindow(_settings, site, this, docked: true);
+            _docked[site.Key] = page;
+            page.PopOutRequested += () =>
+            {
+                _vm.LeaveSiteTab();
+                ShowSite(site);
+            };
+            page.Closed += (_, _) =>
+            {
+                _docked.Remove(site.Key);
+                if (_dockShown == page)
+                {
+                    _dockShown = null;
+                }
+
+                if (page.ReopenRequested)
+                {
+                    // Safe mode was switched: every page shares one browser, so all of them start again.
+                    CloseAllPages();
+                    DispatcherTimer.RunOnce(UpdateDock, TimeSpan.FromSeconds(2));
+                }
+            };
+        }
+
+        if (_dockShown != page)
+        {
+            _dockShown?.Hide();
+            _dockShown = page;
+        }
+
+        PlaceDock();
+        if (_shown)
+        {
+            page.Show(this); // owned by the overlay: always just above it
+        }
+    }
+
+    private void CloseAllPages()
+    {
+        foreach (var page in _docked.Values.Concat(_sites.Values).ToList())
+        {
+            page.Close();
+        }
+    }
+
+    /// <summary>The overlay widens (and heightens) to the site size, staying on its screen.</summary>
+    private void GrowForSite()
+    {
+        if (_normalPlace is not null)
+        {
+            return;
+        }
+
+        _normalPlace = (Position, Width, Height);
+        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+        if (screen is null)
+        {
+            return;
+        }
+
+        var area = screen.WorkingArea;
+        var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
+        var (firstWidth, firstHeight) = OverlaySettings.PortalDefaultSize(area.Width / scale, area.Height / scale);
+        var width = Math.Clamp(_settings.SiteWidth ?? firstWidth, Math.Max(MinWidth, Width), area.Width / scale);
+        var height = Math.Clamp(_settings.SiteHeight ?? Math.Max(firstHeight, Height), MinHeight, area.Height / scale);
+
+        // Keep the overlay's top-left corner where it is, unless that would push it off the screen.
+        var x = Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - (int)(width * scale)));
+        var y = Math.Clamp(Position.Y, area.Y, Math.Max(area.Y, area.Bottom - (int)(height * scale)));
+        _resizingForSite = true;
+        try
+        {
+            Position = new PixelPoint(x, y);
+            Width = width;
+            Height = height;
+        }
+        finally
+        {
+            _resizingForSite = false;
+        }
+    }
+
+    /// <summary>Back to the overlay's own size and place.</summary>
+    private void ShrinkFromSite()
+    {
+        if (_normalPlace is not { } normal)
+        {
+            return;
+        }
+
+        _normalPlace = null;
+        _resizingForSite = true;
+        try
+        {
+            Position = normal.Position;
+            Width = normal.Width;
+            Height = normal.Height;
+        }
+        finally
+        {
+            _resizingForSite = false;
+        }
+    }
+
+    private bool _placeQueued;
+
+    private void PlaceDockSoon()
+    {
+        if (_dockShown is null || _placeQueued)
+        {
+            return;
+        }
+
+        _placeQueued = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _placeQueued = false;
+            PlaceDock();
+        }, DispatcherPriority.Background); // after the overlay's new layout
+    }
+
+    /// <summary>Puts the shown page exactly over the tab's space (below the tab names).</summary>
+    private void PlaceDock()
+    {
+        if (_dockShown is not { } page ||
+            Tabs.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>()
+                .FirstOrDefault(p => p.Name == "PART_SelectedContentHost") is not { } host ||
+            host.TranslatePoint(new Point(0, 0), this) is not { } topLeft)
+        {
+            return;
+        }
+
+        var position = this.PointToScreen(topLeft);
+        if (page.Position != position)
+        {
+            page.Position = position;
+        }
+
+        var size = host.Bounds.Size;
+        if (size.Width > 0 && size.Height > 0 && (Math.Abs(page.Width - size.Width) > 0.5 || Math.Abs(page.Height - size.Height) > 0.5))
+        {
+            page.Width = size.Width;
+            page.Height = size.Height;
+        }
     }
 
     /// <summary>Opens a website (the members portal, UEX, Erkul) in its own window, or brings it to the front if it's open.</summary>
@@ -188,16 +381,13 @@ public sealed partial class MainWindow : Window
     protected override void OnClosing(WindowClosingEventArgs e)
     {
         _keyPoll.Stop();
-        foreach (var site in _sites.Values.ToList())
-        {
-            site.Close();
-        }
-
+        CloseAllPages();
         _island?.Close();
-        _settings.Left = Position.X;
-        _settings.Top = Position.Y;
-        _settings.Width = Width;
-        _settings.Height = Height;
+        var (position, width, height) = _normalPlace ?? (Position, Width, Height); // its own size, not the site size
+        _settings.Left = position.X;
+        _settings.Top = position.Y;
+        _settings.Width = width;
+        _settings.Height = height;
         _settings.Opacity = Glass;
         SaveSettings();
 
@@ -383,6 +573,19 @@ public sealed partial class MainWindow : Window
             if (site.TryGetPlatformHandle()?.Handle is { } siteHandle && !WindowsOverlay.SetShown(siteHandle, shown))
             {
                 site.Opacity = shown ? 1 : 0;
+            }
+        }
+
+        if (_dockShown is { } page)
+        {
+            if (shown)
+            {
+                page.Show(this);
+                PlaceDockSoon();
+            }
+            else
+            {
+                page.Hide();
             }
         }
 

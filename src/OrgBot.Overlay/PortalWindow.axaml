@@ -35,6 +35,7 @@
             <Button Classes="icon" Name="ReloadButton" Content="⟳" ToolTip.Tip="Reload" />
             <Button Classes="icon" Name="SafeModeToggle" Content="⚠" ToolTip.Tip="Black or white page? Switch safe mode (draws without the graphics card)" />
             <Button Classes="icon" Name="BrowserButton" Content="↗" ToolTip.Tip="Open this page in your browser" />
+            <Button Classes="icon" Name="PopOutButton" Content="⧉" IsVisible="False" ToolTip.Tip="Pop out into its own window" />
             <Button Classes="icon" Name="MaximiseButton" Content="▢" ToolTip.Tip="Fill the screen (or double-click the title bar)" />
             <Button Classes="icon close" Name="CloseButton" Content="✕" ToolTip.Tip="Close the portal" />
           </StackPanel>
@@ -57,7 +58,7 @@
         </StackPanel>
       </Panel>
 
-      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="12,4,4,4" Height="20">
+      <Grid Grid.Row="2" Name="Footer" ColumnDefinitions="*,Auto" Margin="12,4,4,4" Height="20">
         <TextBlock Classes="dim" Name="HintText" FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                    Text="Log in on the site with Discord. You stay logged in next time." />
         <Border Grid.Column="1" Name="ResizeGrip" Width="18" Background="Transparent" Cursor="BottomRightCorner">

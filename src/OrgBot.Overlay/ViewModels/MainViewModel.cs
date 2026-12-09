@@ -92,6 +92,23 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>The website a tab shows (PORTAL, UEX, ERKUL), or null for the overlay's own tabs.</summary>
+    public WebSite? SiteForTab(int tab) => tab switch
+    {
+        PortalTab => WebSite.PortalOf(_settings),
+        UexTab => WebSite.Uex,
+        ErkulTab => WebSite.Erkul,
+        _ => null,
+    };
+
+    /// <summary>Back to the overlay's own tabs (after popping a site out into its own window).</summary>
+    /// <summary>What the PORTAL/UEX/ERKUL tabs say while their page isn't over them.</summary>
+    public string SiteTabNote => ClickThrough
+        ? "Game mode is on (F10), so the page is hidden and your clicks go to the game. Press F10 again to bring the page back."
+        : "Loading the page… Log in on the site the first time; it remembers you after that. The ⧉ button above the page pops it out into its own window.";
+
+    public void LeaveSiteTab() => Tab = HasComms ? CommsTab : SignInTab;
+
     public OverlayState State { get; } = new();
 
     public ObservableCollection<ChannelItem> Channels { get; } = [];
@@ -362,7 +379,7 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsLive => Status == "LIVE";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ModeText))]
+    [NotifyPropertyChangedFor(nameof(ModeText), nameof(SiteTabNote))]
     private bool _clickThrough;
 
     /// <summary>The show/hide key, for the island (e.g. "F9").</summary>
