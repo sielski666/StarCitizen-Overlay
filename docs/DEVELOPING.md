@@ -42,9 +42,10 @@ In SignPath:
    artifact configuration: the uploaded artifact is a zip holding `OrgBotOverlay.exe`, and only the exe is signed.
 3. Each release waits up to an hour for the signing request to be approved in SignPath, then attaches the signed exe.
 
-The overlay draws on the CPU (`Win32RenderingMode.Software` in `Program.cs`) and the build leaves out Avalonia's
-`av_libglesv2.dll`: it isn't signed, and Smart App Control blocks any unsigned file an app loads. Before adding a
-package that brings native DLLs, check they're signed by their maker.
+Smart App Control blocks any unsigned file an app loads, not just the exe. Every native DLL the overlay carries is
+signed by its maker; Avalonia's `av_libglesv2.dll` is pinned (in `OrgBot.Overlay.csproj`) to a build AvaloniaUI signs,
+because Avalonia 11 asks for an older unsigned one. Before adding or updating a package that brings native DLLs,
+check they're signed.
 
 ## Layout
 

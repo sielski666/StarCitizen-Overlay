@@ -12,9 +12,9 @@ Windows Smart App Control and SmartScreen can check where they came from. The pu
   [release workflow](../.github/workflows/release.yml) on GitHub-hosted runners. Nothing built anywhere else is
   submitted for signing.
 - Every signing request is approved by hand in SignPath before anything is signed.
-- Files from other projects that the overlay carries are not signed by this project. They are either signed by their
-  own makers (SkiaSharp and HarfBuzzSharp by Microsoft, the Microsoft Edge WebView2 loader by Microsoft) or left out
-  of the build (Avalonia's unsigned GPU layer, `av_libglesv2.dll`: the overlay draws on the CPU instead).
+- Files from other projects that the overlay carries are not signed by this project: they are signed by their own
+  makers (SkiaSharp, HarfBuzzSharp and the Microsoft Edge WebView2 loader by Microsoft; Avalonia's GPU layer,
+  `av_libglesv2.dll`, by AvaloniaUI).
 
 ## Team roles
 

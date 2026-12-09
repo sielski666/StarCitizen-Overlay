@@ -28,9 +28,9 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" PrivateAssets="all" />
-    <!-- Avalonia's GPU drawing layer (av_libglesv2.dll) is left out: it isn't code-signed, and Windows Smart App Control
-         blocks unsigned files. The overlay draws on the CPU instead (Program.cs). -->
-    <PackageReference Include="Avalonia.Angle.Windows.Natives" Version="2.1.25547.20250602" ExcludeAssets="all" PrivateAssets="all" />
+    <!-- Avalonia's GPU drawing layer (av_libglesv2.dll), in the newer build that AvaloniaUI code-signs. Avalonia 11 asks
+         for an older build that isn't signed, which Windows Smart App Control would block. Keep this at a signed build. -->
+    <PackageReference Include="Avalonia.Angle.Windows.Natives" Version="2.1.27548.20260419" />
   </ItemGroup>
 
   <ItemGroup>
