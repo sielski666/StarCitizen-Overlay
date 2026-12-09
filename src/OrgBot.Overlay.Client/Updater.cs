@@ -34,6 +34,11 @@ public sealed class Updater(HttpClient http, Uri feed, Version current, string e
     }
 
     /// <summary>The newest release on the feed, if it's newer than this overlay and has the exe; otherwise null.</summary>
+    /// <remarks>
+    /// GitHub's API allows 60 requests an hour per internet address, and a VPN or a shared connection can use that up
+    /// for everyone on it. When the API refuses, the release page (github.com/…/releases/latest, which redirects to the
+    /// newest tag and has no such limit) is asked instead.
+    /// </remarks>
     public async Task<UpdateInfo?> CheckAsync(CancellationToken ct = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, feed);
@@ -45,18 +50,67 @@ public sealed class Updater(HttpClient http, Uri feed, Version current, string e
             return null; // no releases yet
         }
 
-        if (!response.IsSuccessStatusCode)
+        if (response.IsSuccessStatusCode)
         {
-            // GitHub busy, its hourly limit for this internet address reached, or something in between blocking it.
-            // Said out loud on a manual check rather than passed off as "up to date".
-            var limited = response.Headers.TryGetValues("x-ratelimit-remaining", out var left) && left.FirstOrDefault() == "0";
-            throw new HttpRequestException(limited
-                ? "GitHub's hourly limit for your internet address is used up"
-                : $"GitHub answered {(int)response.StatusCode} {response.ReasonPhrase}".TrimEnd(),
-                null, response.StatusCode);
+            return Parse(await response.Content.ReadAsStringAsync(ct), Current);
         }
 
-        return Parse(await response.Content.ReadAsStringAsync(ct), Current);
+        var limited = response.Headers.TryGetValues("x-ratelimit-remaining", out var left) && left.FirstOrDefault() == "0";
+        if (ReleasePage(feed) is { } page)
+        {
+            try
+            {
+                return await CheckReleasePageAsync(page, ct);
+            }
+            catch (HttpRequestException)
+            {
+                // fall through: report what the API said
+            }
+        }
+
+        // GitHub busy, its hourly limit reached, or something in between blocking it. Said out loud on a manual check
+        // rather than passed off as "up to date".
+        throw new HttpRequestException(limited
+            ? "GitHub's hourly limit for your internet address is used up"
+            : $"GitHub answered {(int)response.StatusCode} {response.ReasonPhrase}".TrimEnd(),
+            null, response.StatusCode);
+    }
+
+    /// <summary>api.github.com/repos/{owner}/{repo}/releases/latest → github.com/{owner}/{repo}/releases/latest.</summary>
+    public static Uri? ReleasePage(Uri feed)
+    {
+        var parts = feed.AbsolutePath.Trim('/').Split('/');
+        return feed.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase) && parts is ["repos", var owner, var repo, "releases", "latest"]
+            ? new Uri($"https://github.com/{owner}/{repo}/releases/latest")
+            : null;
+    }
+
+    private async Task<UpdateInfo?> CheckReleasePageAsync(Uri page, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, page);
+        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("OrgBotOverlay", Current.ToString()));
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        // Followed redirect (the usual HttpClient) → the final address; not followed → the Location header.
+        var landed = (int)response.StatusCode is >= 300 and < 400 ? response.Headers.Location : response.RequestMessage?.RequestUri;
+        if (landed is not null && !landed.IsAbsoluteUri)
+        {
+            landed = new Uri(page, landed);
+        }
+
+        var tag = landed?.AbsolutePath.Split('/') is [.., "tag", var t] ? Uri.UnescapeDataString(t) : null;
+        if (tag is null)
+        {
+            response.EnsureSuccessStatusCode();
+            return null; // no releases yet: the page doesn't move to a tag
+        }
+
+        if (!Version.TryParse(tag.TrimStart('v', 'V'), out var version) || Normalise(version) <= Normalise(Current))
+        {
+            return null;
+        }
+
+        var root = page.AbsoluteUri[..page.AbsoluteUri.LastIndexOf("/latest", StringComparison.Ordinal)];
+        return new UpdateInfo(Normalise(version), new Uri($"{root}/download/{Uri.EscapeDataString(tag)}/{AssetName}"), 0, "");
     }
 
     /// <summary>Reads a GitHub "latest release" answer. Drafts, pre-releases and older versions are ignored.</summary>

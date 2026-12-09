@@ -122,6 +122,58 @@ public sealed class UpdaterTests : IDisposable
         Assert.Null(await updater.CheckAsync());
     }
 
+    /// <summary>The API refuses (rate limit); the release page redirects to the newest tag.</summary>
+    private sealed class RateLimited(string? tag) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (request.RequestUri!.Host == "api.github.com")
+            {
+                var refused = new HttpResponseMessage(HttpStatusCode.Forbidden) { RequestMessage = request };
+                refused.Headers.Add("x-ratelimit-remaining", "0");
+                return Task.FromResult(refused);
+            }
+
+            Assert.Equal("https://github.com/o/r/releases/latest", request.RequestUri.AbsoluteUri);
+            var answer = new HttpResponseMessage(tag is null ? HttpStatusCode.OK : HttpStatusCode.Found) { RequestMessage = request };
+            if (tag is not null)
+            {
+                answer.Headers.Location = new Uri($"https://github.com/o/r/releases/tag/{tag}");
+            }
+
+            return Task.FromResult(answer);
+        }
+    }
+
+    private static readonly Uri ApiFeed = new("https://api.github.com/repos/o/r/releases/latest");
+
+    [Fact]
+    public async Task Rate_limited_api_falls_back_to_the_release_page()
+    {
+        var updater = new Updater(new HttpClient(new RateLimited("v1.3.10")), ApiFeed, new Version(1, 3, 9), Path.Combine(_folder, Updater.AssetName));
+        var update = await updater.CheckAsync();
+        Assert.NotNull(update);
+        Assert.Equal(new Version(1, 3, 10), update.Version);
+        Assert.Equal("https://github.com/o/r/releases/download/v1.3.10/OrgBotOverlay.exe", update.Download.AbsoluteUri);
+    }
+
+    [Theory]
+    [InlineData("v1.3.9")]
+    [InlineData("v1.2.0")]
+    [InlineData(null)]
+    public async Task Release_page_with_nothing_newer_is_no_update(string? tag)
+    {
+        var updater = new Updater(new HttpClient(new RateLimited(tag)), ApiFeed, new Version(1, 3, 9), Path.Combine(_folder, Updater.AssetName));
+        Assert.Null(await updater.CheckAsync());
+    }
+
+    [Fact]
+    public void Release_page_comes_from_the_api_feed()
+    {
+        Assert.Equal("https://github.com/sielski666/StarCitizen-Overlay/releases/latest", Updater.ReleasePage(new Uri(Updater.DefaultFeed))!.AbsoluteUri);
+        Assert.Null(Updater.ReleasePage(new Uri("https://example.com/feed")));
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.Forbidden)]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
