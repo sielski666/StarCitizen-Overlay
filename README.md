@@ -46,7 +46,7 @@ The overlay is a see-through panel that sits over Star Citizen. By default it sh
 
 ### Tabs
 
-The top of the panel has tabs for COMMS, VOICE, JOBS, ME and PORTAL. Comms is where you'll spend most of your time; the other tabs are covered further down.
+The top of the panel has tabs for COMMS, VOICE, JOBS, ME, PORTAL, UEX and ERKUL. Comms is where you'll spend most of your time; the other tabs are covered further down.
 
 ## Comms: reading and sending messages
 
@@ -125,15 +125,19 @@ The VOICE tab shows who's on comms in each voice channel and lets you move betwe
 - **CONNECTED** marks the channel you're in. **LEAVE** next to it disconnects you from voice.
 - JOIN and LEAVE only work if the bot has the **Move Members** permission. Without it, the button shows a note asking an admin to grant it.
 
-## Jobs, ME and Portal
+## Jobs, ME, Portal, UEX and Erkul
 
-The remaining tabs show org activity and your own standing. They appear only when your org has switched the matching features on in the bot.
+JOBS and ME show org activity and your own standing. They appear only when your org has switched the matching features on in the bot. PORTAL, UEX and ERKUL are always there and work without signing in to the bot.
 
 | Tab | What it shows |
 | --- | --- |
 | JOBS | Open jobs and events posted from the Org Menu in Discord, with reward, crew size, time and any requirement. Press the button on a card to sign up, or to drop out if you're already on it. A badge on the tab counts open jobs. |
 | ME | Your rank, plus your credits, treasury, IOUs and stocks if your org uses them. Sign out is here too. |
 | PORTAL | Opens your org's members website in its own window on top of the game, or in your normal browser. It works even without signing in to the bot. F9 hides it along with the overlay. The portal is shown in a dark navy look that matches the overlay. |
+| UEX | Opens [UEX](https://uexcorp.space) (commodity prices, trade routes, item and ship prices) in its own window on top of the game, or in your browser. |
+| ERKUL | Opens [Erkul](https://www.erkul.games) (ship loadouts, with DPS and shield numbers) in its own window on top of the game, or in your browser. |
+
+Each site's window remembers where you left it and keeps you logged in, and F9 hides them along with the overlay. They're also in the tray icon's menu. If a site's login doesn't work in its window, press ↗ to open it in your browser.
 
 Everything here stays in step with Discord: a job posted or filled in Discord updates in the overlay within moments.
 
@@ -181,6 +185,7 @@ Every version so far, newest first. The overlay installs these on its own; see *
 
 | Version | What changed |
 | --- | --- |
+| 1.3.7 | New UEX and ERKUL tabs: open UEX (trade prices and routes) or Erkul (ship fits) in a window on top of the game. Also in the tray menu. |
 | 1.3.6 | A new look for the members portal: plain dark navy with blue buttons, flat tables and headers, highlighted rows kept as a soft tint, and the site's own text sizes and menu. |
 | 1.3.5 | The portal window always uses the overlay's look; the button that switched to the website's own design is gone. |
 | 1.3.4 | Updates keep coming while one is waiting for a restart: a newer release replaces the waiting one. Check for updates always says what it found. |

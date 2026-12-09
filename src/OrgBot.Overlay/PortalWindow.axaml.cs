@@ -6,29 +6,40 @@ using OrgBot.Overlay.Platform;
 
 namespace OrgBot.Overlay;
 
-/// <summary>The org's members website (for example the ArmorEx Members Portal), on top of the game.</summary>
+/// <summary>
+/// A website on top of the game, in its own window: the org's members portal (for example the ArmorEx Members
+/// Portal), UEX or Erkul.
+/// </summary>
 public sealed partial class PortalWindow : Window
 {
+    public WebSite Site => _site;
+
     private readonly OverlaySettings _settings;
+    private readonly WebSite _site;
 
     // For the XAML previewer.
-    public PortalWindow() : this(new OverlaySettings(), null)
+    public PortalWindow() : this(new OverlaySettings(), WebSite.Uex, null)
     {
     }
 
-    /// <param name="overlay">The overlay window: the portal first opens on the same screen.</param>
-    public PortalWindow(OverlaySettings settings, Window? overlay)
+    /// <param name="overlay">The overlay window: the site first opens on the same screen.</param>
+    public PortalWindow(OverlaySettings settings, WebSite site, Window? overlay)
     {
         _settings = settings;
+        _site = site;
         InitializeComponent();
 
         PlaceWindow(overlay);
-        PortalTitle.Text = settings.PortalName.ToUpperInvariant();
-        Title = settings.PortalName;
-        PortalAddress.Text = settings.PortalAddress?.Host ?? "";
-        Web.SafeRendering = settings.PortalSafeRendering;
-        Web.Themed = true; // always the overlay's look
-        Web.Source = settings.PortalAddress;
+        PortalTitle.Text = site.Name.ToUpperInvariant();
+        Title = site.Name;
+        PortalAddress.Text = site.Address.Host;
+        HintText.Text = site.Hint;
+        FailedKicker.Text = $"{site.Name.ToUpperInvariant()} DIDN'T LOAD";
+        ToolTip.SetTip(HomeButton, $"Back to {site.Name}'s front page");
+        ToolTip.SetTip(CloseButton, $"Close {site.Name}");
+        Web.SafeRendering = settings.PortalSafeRendering; // one setting for every site: they share one browser
+        Web.Themed = site.Themed; // the org's portal in the overlay's look; other sites keep their own
+        Web.Source = site.Address;
 
         Header.PointerPressed += (_, e) =>
         {
@@ -79,11 +90,12 @@ public sealed partial class PortalWindow : Window
     /// </summary>
     private void PlaceWindow(Window? overlay)
     {
-        if (_settings.HasSavedPortalPlace && _settings is { PortalLeft: { } left, PortalTop: { } top, PortalWidth: { } width, PortalHeight: { } height })
+        var saved = _settings.SavedPlace(_site.Key);
+        if (saved is { Width: > 0, Height: > 0 })
         {
-            Position = new PixelPoint((int)left, (int)top);
-            Width = Math.Max(MinWidth, width);
-            Height = Math.Max(MinHeight, height);
+            Position = new PixelPoint((int)saved.Left, (int)saved.Top);
+            Width = Math.Max(MinWidth, saved.Width);
+            Height = Math.Max(MinHeight, saved.Height);
         }
         else if (((overlay is null ? null : Screens.ScreenFromWindow(overlay)) ?? Screens.Primary) is { } screen)
         {
@@ -101,7 +113,7 @@ public sealed partial class PortalWindow : Window
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
         }
 
-        if (_settings.PortalMaximized && _settings.PortalLayout >= OverlaySettings.CurrentPortalLayout)
+        if (saved?.Maximized == true)
         {
             WindowState = WindowState.Maximized;
         }
@@ -149,7 +161,7 @@ public sealed partial class PortalWindow : Window
         SafeModeButton.Content = _settings.PortalSafeRendering ? "Turn safe mode off" : "Use safe mode";
     }
 
-    /// <summary>Safe mode starts with the next portal window, so it closes this one and opens a fresh one.</summary>
+    /// <summary>Safe mode starts with the next window, so it closes this one and opens a fresh one.</summary>
     private void SwitchSafeMode()
     {
         _settings.PortalSafeRendering = !_settings.PortalSafeRendering;
@@ -158,7 +170,7 @@ public sealed partial class PortalWindow : Window
         Close();
     }
 
-    /// <summary>Closed to start again with new settings (safe mode): the overlay opens a new portal window.</summary>
+    /// <summary>Closed to start again with new settings (safe mode): the overlay opens a new window for the same site.</summary>
     public bool ReopenRequested { get; private set; }
 
     private void ShowSafeModeState()
@@ -177,7 +189,7 @@ public sealed partial class PortalWindow : Window
 
     private void OpenInBrowser()
     {
-        if ((Web.CurrentAddress ?? _settings.PortalAddress) is { } address)
+        if ((Web.CurrentAddress ?? _site.Address) is { } address)
         {
             LoopbackLogin.OpenInBrowser(address);
         }
@@ -185,21 +197,10 @@ public sealed partial class PortalWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        _settings.PortalMaximized = WindowState == WindowState.Maximized;
-        if (_settings.PortalLayout < OverlaySettings.CurrentPortalLayout && WindowState != WindowState.Normal)
-        {
-            // Closed maximised before ever being sized under the new layout: don't let the old saved size come back.
-            _settings.PortalLeft = _settings.PortalTop = _settings.PortalWidth = _settings.PortalHeight = null;
-        }
-
-        _settings.PortalLayout = OverlaySettings.CurrentPortalLayout;
-        if (WindowState == WindowState.Normal)
-        {
-            _settings.PortalLeft = Position.X;
-            _settings.PortalTop = Position.Y;
-            _settings.PortalWidth = Width;
-            _settings.PortalHeight = Height;
-        }
+        var normal = WindowState == WindowState.Normal
+            ? new WebPlace { Left = Position.X, Top = Position.Y, Width = Width, Height = Height }
+            : null;
+        _settings.RememberPlace(_site.Key, normal, WindowState == WindowState.Maximized);
 
         base.OnClosing(e);
     }

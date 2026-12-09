@@ -22,7 +22,7 @@ public sealed partial class MainWindow : Window
     private bool _gameRunning;
     private int _gameCheckCountdown;
     private readonly int _ownProcessId = Environment.ProcessId;
-    private PortalWindow? _portal;
+    private readonly Dictionary<string, PortalWindow> _sites = new(); // open website windows, by WebSite.Key
     private IslandWindow? _island;
     private bool _islandShown;
 
@@ -71,7 +71,14 @@ public sealed partial class MainWindow : Window
         CloseButton.Click += (_, _) => Close();
 
         vm.MessagesChanged += ScrollToNewest;
-        vm.PortalRequested += ShowPortal;
+        vm.PortalRequested += () =>
+        {
+            if (WebSite.PortalOf(_settings) is { } portal)
+            {
+                ShowSite(portal);
+            }
+        };
+        vm.SiteRequested += ShowSite;
         vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.IsChannelDrawerOpen) && vm.IsChannelDrawerOpen)
@@ -131,28 +138,39 @@ public sealed partial class MainWindow : Window
         await _vm.StartAsync();
     }
 
-    /// <summary>Opens the members portal, or brings it back to the front if it's already open.</summary>
-    private void ShowPortal()
+    /// <summary>Opens a website (the members portal, UEX, Erkul) in its own window, or brings it to the front if it's open.</summary>
+    private void ShowSite(WebSite site)
     {
-        if (_portal is { } open)
+        if (_sites.TryGetValue(site.Key, out var open))
         {
-            open.WindowState = WindowState.Normal;
+            if (open.WindowState == WindowState.Minimized)
+            {
+                open.WindowState = WindowState.Normal;
+            }
+
             open.Activate();
             return;
         }
 
-        var portal = _portal = new PortalWindow(_settings, this);
-        portal.Closed += (_, _) =>
+        var window = new PortalWindow(_settings, site, this);
+        _sites[site.Key] = window;
+        window.Closed += (_, _) =>
         {
-            _portal = null;
+            _sites.Remove(site.Key);
             SaveSettings();
-            if (portal.ReopenRequested)
+            if (window.ReopenRequested)
             {
-                // Safe mode was switched. Give the old page view a moment to shut down, then open a fresh one.
-                Avalonia.Threading.DispatcherTimer.RunOnce(ShowPortal, TimeSpan.FromSeconds(2));
+                // Safe mode was switched. Every site shares one page view, so the others close too and the
+                // switch takes effect; give it a moment to shut down, then open a fresh one.
+                foreach (var other in _sites.Values.ToList())
+                {
+                    other.Close();
+                }
+
+                Avalonia.Threading.DispatcherTimer.RunOnce(() => ShowSite(site), TimeSpan.FromSeconds(2));
             }
         };
-        _portal.Show();
+        window.Show();
     }
 
     private void SaveSettings()
@@ -170,7 +188,11 @@ public sealed partial class MainWindow : Window
     protected override void OnClosing(WindowClosingEventArgs e)
     {
         _keyPoll.Stop();
-        _portal?.Close();
+        foreach (var site in _sites.Values.ToList())
+        {
+            site.Close();
+        }
+
         _island?.Close();
         _settings.Left = Position.X;
         _settings.Top = Position.Y;
@@ -356,9 +378,12 @@ public sealed partial class MainWindow : Window
         _shown = shown;
         _vm.Away = !shown;
         HiddenChanged?.Invoke(); // the tray's Show/Hide label
-        if (_portal?.TryGetPlatformHandle()?.Handle is { } portalHandle && !WindowsOverlay.SetShown(portalHandle, shown))
+        foreach (var site in _sites.Values)
         {
-            _portal.Opacity = shown ? 1 : 0;
+            if (site.TryGetPlatformHandle()?.Handle is { } siteHandle && !WindowsOverlay.SetShown(siteHandle, shown))
+            {
+                site.Opacity = shown ? 1 : 0;
+            }
         }
 
         var handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;

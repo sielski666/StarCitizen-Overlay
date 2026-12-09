@@ -117,7 +117,7 @@ public sealed partial class WebView2Host : NativeControlHost
     {
         if (!OperatingSystem.IsWindows())
         {
-            Dispatcher.UIThread.Post(() => Failed?.Invoke("The built-in portal view only works on Windows."));
+            Dispatcher.UIThread.Post(() => Failed?.Invoke("The built-in page view only works on Windows."));
             return base.CreateNativeControlCore(parent);
         }
 
@@ -127,7 +127,7 @@ public sealed partial class WebView2Host : NativeControlHost
         if (_child == IntPtr.Zero)
         {
             Log($"CreateWindowEx failed: error {Marshal.GetLastPInvokeError()}");
-            Dispatcher.UIThread.Post(() => Failed?.Invoke("Windows couldn't create the portal view."));
+            Dispatcher.UIThread.Post(() => Failed?.Invoke("Windows couldn't create the page view."));
             return base.CreateNativeControlCore(parent);
         }
 
@@ -206,14 +206,14 @@ public sealed partial class WebView2Host : NativeControlHost
         catch (WebView2RuntimeNotFoundException e)
         {
             Log($"No WebView2 runtime: {e.Message}");
-            Failed?.Invoke("This PC is missing Microsoft Edge WebView2, which shows the portal. Install it from " +
-                           "go.microsoft.com/fwlink/p/?LinkId=2124703, or open the portal in your browser.");
+            Failed?.Invoke("This PC is missing Microsoft Edge WebView2, which shows the page. Install it from " +
+                           "go.microsoft.com/fwlink/p/?LinkId=2124703, or open it in your browser.");
         }
         catch (Exception e)
         {
             Log($"Start failed: {e}");
-            Failed?.Invoke($"The portal view couldn't start ({e.GetType().Name}: {e.Message}). " +
-                           "You can open the portal in your browser instead.");
+            Failed?.Invoke($"The page view couldn't start ({e.GetType().Name}: {e.Message}). " +
+                           "You can open the site in your browser instead.");
         }
     }
 
@@ -233,8 +233,8 @@ public sealed partial class WebView2Host : NativeControlHost
             {
                 CoreWebView2WebErrorStatus.Disconnected or CoreWebView2WebErrorStatus.HostNameNotResolved or
                     CoreWebView2WebErrorStatus.CannotConnect or CoreWebView2WebErrorStatus.ConnectionAborted =>
-                    "The portal couldn't be reached. Check your internet connection, then try again.",
-                CoreWebView2WebErrorStatus.Timeout => "The portal took too long to answer. Try again in a moment.",
+                    "The site couldn't be reached. Check your internet connection, then try again.",
+                CoreWebView2WebErrorStatus.Timeout => "The site took too long to answer. Try again in a moment.",
                 _ => $"The page couldn't load ({e.WebErrorStatus}).",
             });
         }
@@ -245,7 +245,7 @@ public sealed partial class WebView2Host : NativeControlHost
         Log($"WebView2 process failed: {e.ProcessFailedKind}, {e.Reason}, exit code {e.ExitCode}");
         if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
         {
-            Failed?.Invoke("The portal view stopped. Close the portal and open it again.");
+            Failed?.Invoke("The page view stopped. Close this window and open it again.");
         }
         else
         {
@@ -267,7 +267,7 @@ public sealed partial class WebView2Host : NativeControlHost
             if (!_pageShown)
             {
                 Log("No page after the time limit");
-                LoadProblem?.Invoke("The portal hasn't loaded. Try again, or open it in your browser.");
+                LoadProblem?.Invoke("The page hasn't loaded. Try again, or open it in your browser.");
             }
         });
         _watchdog.Start();

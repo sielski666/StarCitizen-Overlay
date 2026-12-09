@@ -74,7 +74,56 @@ public sealed class OverlaySettings
     public bool HasSavedPortalPlace =>
         PortalLayout >= CurrentPortalLayout && PortalLeft is not null && PortalTop is not null && PortalWidth is not null && PortalHeight is not null;
 
-    /// <summary>Show the portal in the overlay's look (◐ in the portal window). Off shows the site's own design.</summary>
+    /// <summary>Where the other websites' windows (UEX, Erkul) were last left, by <see cref="WebSite.Key"/>.</summary>
+    public Dictionary<string, WebPlace> WebPlaces { get; set; } = new();
+
+    /// <summary>Where this website's window was last left, or null the first time (it opens at the first-time size).</summary>
+    public WebPlace? SavedPlace(string key)
+    {
+        if (key != WebSite.PortalKey)
+        {
+            return WebPlaces.TryGetValue(key, out var place) ? place : null;
+        }
+
+        if (PortalLayout < CurrentPortalLayout)
+        {
+            return null;
+        }
+
+        return HasSavedPortalPlace
+            ? new WebPlace { Left = PortalLeft!.Value, Top = PortalTop!.Value, Width = PortalWidth!.Value, Height = PortalHeight!.Value, Maximized = PortalMaximized }
+            : PortalMaximized ? new WebPlace { Maximized = true } : null;
+    }
+
+    /// <summary>
+    /// Remembers where a website's window was closed. <paramref name="normal"/> is where it sat when it was closed as an
+    /// ordinary window, or null if it was closed maximised (the ordinary place saved before is kept).
+    /// </summary>
+    public void RememberPlace(string key, WebPlace? normal, bool maximized)
+    {
+        if (key != WebSite.PortalKey)
+        {
+            var place = normal ?? (WebPlaces.TryGetValue(key, out var old) ? old : new WebPlace());
+            place.Maximized = maximized;
+            WebPlaces[key] = place;
+            return;
+        }
+
+        PortalMaximized = maximized;
+        if (PortalLayout < CurrentPortalLayout && normal is null)
+        {
+            // Closed maximised before ever being sized under the new layout: don't let the old saved size come back.
+            PortalLeft = PortalTop = PortalWidth = PortalHeight = null;
+        }
+
+        PortalLayout = CurrentPortalLayout;
+        if (normal is not null)
+        {
+            (PortalLeft, PortalTop, PortalWidth, PortalHeight) = (normal.Left, normal.Top, normal.Width, normal.Height);
+        }
+    }
+
+    /// <summary>Unused since 1.3.5: the portal always has the overlay's look.</summary>
     public bool PortalTheme { get; set; } = true;
 
     /// <summary>Draw the portal without the graphics card (⚠ in the portal window), for PCs that show only black or white.</summary>

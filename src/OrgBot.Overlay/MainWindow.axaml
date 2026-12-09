@@ -500,6 +500,64 @@
               </StackPanel>
             </ScrollViewer>
           </TabItem>
+
+          <!-- UEX: a community website, in its own window like the portal. No bot needed. -->
+          <TabItem>
+            <TabItem.Header>
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="glyph" Text="⇵" />
+                <TextBlock Classes="label" Text="UEX" />
+              </StackPanel>
+            </TabItem.Header>
+            <ScrollViewer Margin="10,8,12,12">
+              <StackPanel Spacing="12">
+                <Border Classes="card hero" Padding="16,14">
+                  <StackPanel Spacing="8">
+                    <TextBlock Classes="kicker" Text="TRADE AND PRICES" />
+                    <TextBlock Classes="big glow" Text="UEX" TextWrapping="Wrap" />
+                    <TextBlock Classes="dim" Text="uexcorp.space" />
+                    <TextBlock TextWrapping="Wrap" Text="Commodity prices at every terminal, trade routes, item and ship prices, and refinery yields, kept up to date by players." />
+                  </StackPanel>
+                </Border>
+                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
+                        Content="Open UEX" Command="{Binding OpenSiteCommand}" CommandParameter="uex" />
+                <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead"
+                        Command="{Binding OpenSiteInBrowserCommand}" CommandParameter="uex" />
+                <Border Classes="card" Padding="12,10">
+                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="UEX opens in its own window on top of the game. If you log in on the site, it remembers you next time. F9 hides it along with the overlay." />
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Erkul: a community website, in its own window like the portal. No bot needed. -->
+          <TabItem>
+            <TabItem.Header>
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="glyph" Text="⚙" />
+                <TextBlock Classes="label" Text="ERKUL" />
+              </StackPanel>
+            </TabItem.Header>
+            <ScrollViewer Margin="10,8,12,12">
+              <StackPanel Spacing="12">
+                <Border Classes="card hero" Padding="16,14">
+                  <StackPanel Spacing="8">
+                    <TextBlock Classes="kicker" Text="SHIP FITS" />
+                    <TextBlock Classes="big glow" Text="Erkul" TextWrapping="Wrap" />
+                    <TextBlock Classes="dim" Text="erkul.games" />
+                    <TextBlock TextWrapping="Wrap" Text="Plan a ship loadout: weapons, shields, power and coolers, with DPS, shield and flight numbers for every fit." />
+                  </StackPanel>
+                </Border>
+                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
+                        Content="Open Erkul" Command="{Binding OpenSiteCommand}" CommandParameter="erkul" />
+                <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead"
+                        Command="{Binding OpenSiteInBrowserCommand}" CommandParameter="erkul" />
+                <Border Classes="card" Padding="12,10">
+                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="Erkul opens in its own window on top of the game, so you can check a fit while you stand at the terminal. F9 hides it along with the overlay." />
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
         </TabControl>
 
       </Panel>

@@ -65,7 +65,7 @@ public sealed class App : Application
 
     /// <summary>
     /// An icon in the system tray while the overlay runs: click it to hide or show the overlay (like F9), or right-click
-    /// for the Members Portal and Quit. Handy when the overlay is hidden or behind the game.
+    /// for the Members Portal, UEX, Erkul and Quit. Handy when the overlay is hidden or behind the game.
     /// </summary>
     private void AddTrayIcon(IClassicDesktopStyleApplicationLifetime desktop, MainWindow window, MainViewModel vm)
     {
@@ -77,6 +77,12 @@ public sealed class App : Application
 
         var portal = new NativeMenuItem("Members Portal") { IsVisible = vm.HasPortal };
         portal.Click += (_, _) => vm.OpenPortalCommand.Execute(null);
+        var sites = WebSite.Tools.Select(site =>
+        {
+            var item = new NativeMenuItem(site.Name);
+            item.Click += (_, _) => vm.OpenSiteCommand.Execute(site.Key);
+            return item;
+        }).ToList();
 
         var update = new NativeMenuItem { IsVisible = false };
         update.Click += (_, _) => vm.RestartToUpdateCommand.Execute(null);
@@ -178,7 +184,7 @@ public sealed class App : Application
         {
             Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://OrgBotOverlay/Assets/AppIcon.ico"))),
             ToolTipText = "OrgBot Overlay",
-            Menu = [showHide, island, popupTime, sounds, portal, check, update, new NativeMenuItemSeparator(), quit],
+            Menu = [showHide, island, popupTime, sounds, portal, .. sites, check, update, new NativeMenuItemSeparator(), quit],
         };
         tray.Clicked += (_, _) => window.ToggleHidden();
         TrayIcon.SetIcons(this, [tray]);

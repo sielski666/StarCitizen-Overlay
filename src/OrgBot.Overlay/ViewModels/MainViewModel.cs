@@ -13,7 +13,7 @@ namespace OrgBot.Overlay.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
-    public const int CommsTab = 0, VoiceTab = 1, JobsTab = 2, AccountTab = 3, SignInTab = 4, PortalTab = 5;
+    public const int CommsTab = 0, VoiceTab = 1, JobsTab = 2, AccountTab = 3, SignInTab = 4, PortalTab = 5, UexTab = 6, ErkulTab = 7;
 
     private readonly OverlaySettings _settings;
     private readonly Action<OverlaySettings> _save;
@@ -63,6 +63,32 @@ public sealed partial class MainViewModel : ObservableObject
         if (_settings.PortalAddress is { } address)
         {
             LoopbackLogin.OpenInBrowser(address);
+        }
+    }
+
+    // ---- community websites (UEX, Erkul): no bot needed either ----------------------------------------------------
+
+    /// <summary>The window opens a website's window (UEX, Erkul) when this fires.</summary>
+    public event Action<WebSite>? SiteRequested;
+
+    private static WebSite? ToolSite(string? key) => WebSite.Tools.FirstOrDefault(site => site.Key == key);
+
+    /// <summary>Opens a community website by its key ("uex", "erkul") in its own window on top of the game.</summary>
+    [RelayCommand]
+    private void OpenSite(string? key)
+    {
+        if (ToolSite(key) is { } site)
+        {
+            SiteRequested?.Invoke(site);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenSiteInBrowser(string? key)
+    {
+        if (ToolSite(key) is { } site)
+        {
+            LoopbackLogin.OpenInBrowser(site.Address);
         }
     }
 
@@ -922,9 +948,9 @@ public sealed partial class MainViewModel : ObservableObject
         HasComms = false;
         HasJobs = false;
         HasAccount = false;
-        if (Tab != PortalTab)
+        if (Tab < PortalTab)
         {
-            Tab = SignInTab;
+            Tab = SignInTab; // the website tabs work without the bot, so they stay put
         }
 
         Status = "OFFLINE";
