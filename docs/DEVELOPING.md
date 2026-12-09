@@ -22,6 +22,30 @@ The workflow tests and builds `OrgBotOverlay.exe` with that version number and p
 a GitHub Release. Running overlays pick it up within 6 hours, or on their next start. Members' overlays can only read
 releases of a **public** repository.
 
+## Code signing (SignPath)
+
+Releases are signed through the SignPath Foundation (policy: [CODE_SIGNING.md](CODE_SIGNING.md)). The release
+workflow signs only when the repository has these settings (**Settings → Secrets and variables → Actions**);
+without them it releases unsigned, as before.
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `SIGNPATH_API_TOKEN` | API token of a SignPath CI user that may submit signing requests to the project |
+| Variable | `SIGNPATH_ORGANIZATION_ID` | The SignPath organization ID (a GUID) |
+| Variable | `SIGNPATH_PROJECT_SLUG` | The project's slug in SignPath |
+| Variable | `SIGNPATH_SIGNING_POLICY_SLUG` | Optional. Defaults to `release-signing` |
+
+In SignPath:
+
+1. Connect the project to this GitHub repository (SignPath's GitHub integration), so it accepts artifacts built here.
+2. Use [`.signpath/artifact-configuration.xml`](../.signpath/artifact-configuration.xml) as the project's default
+   artifact configuration: the uploaded artifact is a zip holding `OrgBotOverlay.exe`, and only the exe is signed.
+3. Each release waits up to an hour for the signing request to be approved in SignPath, then attaches the signed exe.
+
+The overlay draws on the CPU (`Win32RenderingMode.Software` in `Program.cs`) and the build leaves out Avalonia's
+`av_libglesv2.dll`: it isn't signed, and Smart App Control blocks any unsigned file an app loads. Before adding a
+package that brings native DLLs, check they're signed by their maker.
+
 ## Layout
 
 | Folder | What |

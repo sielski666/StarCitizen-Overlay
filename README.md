@@ -14,7 +14,7 @@ The overlay is one Windows program, `OrgBotOverlay.exe`. It signs you in with yo
 
 ### Windows warnings
 
-The overlay isn't code-signed yet. Signing is coming (soon™), but until then Windows treats it as an app from an unknown publisher, and you may see one of two things.
+The overlay isn't code-signed yet. Signing through the SignPath Foundation's free programme for open-source projects is being set up (see [Code signing](#code-signing)), but until then Windows treats it as an app from an unknown publisher, and you may see one of two things.
 
 - **A blue "Windows protected your PC" box (SmartScreen).** Click **More info**, then **Run anyway**. You usually only see this the first time: updates the overlay installs itself don't normally trigger it again.
 - **"Smart App Control blocked an app" (Windows 11).** Smart App Control has no Run anyway button: it blocks unsigned apps outright. The only way past it is to turn it off in **Windows Security → App & browser control → Smart App Control settings**. Be aware that on many Windows 11 builds you can't turn Smart App Control back on afterwards without resetting Windows, so decide whether that's acceptable to you. Once the overlay is signed, this block goes away.
@@ -208,6 +208,10 @@ Every version so far, newest first. The overlay installs these on its own; see *
 | 1.1.0 | Channel drawer with UNREAD, RECENT, ALL and search. The island appears while the overlay is hidden. |
 | 1.0.1 | Channel list down the side instead of a dropdown. |
 | 1.0.0 | First release: comms, voice roster, jobs, ME and the members portal, tray icon, and automatic updates. |
+
+## Code signing
+
+Windows releases are being set up for signing through the [SignPath Foundation](https://signpath.org/)'s free programme for open-source projects. Once it's in place: free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). The signing policy, including what the overlay connects to, is in [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
 
 ## For developers
 

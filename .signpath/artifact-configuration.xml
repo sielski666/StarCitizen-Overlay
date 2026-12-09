@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration: paste into the SignPath project (Artifact configurations → default).
+     The GitHub artifact is a zip holding OrgBotOverlay.exe; SignPath signs the exe inside it. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="OrgBotOverlay.exe" product-name="OrgBot Overlay">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

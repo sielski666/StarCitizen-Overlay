@@ -36,7 +36,38 @@ jobs:
           dotnet publish src/OrgBot.Overlay -c Release -r win-x64 --self-contained \
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
             -p:DebugType=none -p:Version="$VERSION" -o out
-          (cd out && zip -q ../OrgBotOverlay-win-x64.zip OrgBotOverlay.exe)
+      # Code signing (so Windows Smart App Control lets the overlay run). Free code signing provided by SignPath.io,
+      # certificate by SignPath Foundation. Switched on once the repository has the SignPath settings:
+      #   secret   SIGNPATH_API_TOKEN
+      #   variable SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG (and optionally SIGNPATH_SIGNING_POLICY_SLUG)
+      # Without them the release goes out unsigned, as before. See docs/CODE_SIGNING.md.
+      - name: Hand the exe to SignPath
+        id: unsigned
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrgBotOverlay-unsigned
+          path: out/OrgBotOverlay.exe
+          if-no-files-found: error
+      - name: Sign with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600 # time to approve the request in SignPath
+          output-artifact-directory: signed
+      - name: Use the signed exe
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        run: |
+          test -f signed/OrgBotOverlay.exe
+          cp signed/OrgBotOverlay.exe out/OrgBotOverlay.exe
+      - name: Zip
+        run: (cd out && zip -q ../OrgBotOverlay-win-x64.zip OrgBotOverlay.exe)
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
