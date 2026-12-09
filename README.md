@@ -185,6 +185,7 @@ Every version so far, newest first. The overlay installs these on its own; see *
 
 | Version | What changed |
 | --- | --- |
+| 1.3.13 | No more flash of the old Open buttons when switching to PORTAL, UEX or ERKUL: the tab stays empty until the page appears. |
 | 1.3.12 | Site tabs open wider (up to 1880, or most of a smaller screen) so UEX's price tables fit. Drag the corner to change it; the overlay remembers. |
 | 1.3.11 | PORTAL, UEX and ERKUL glide the overlay open to page size (and back) instead of jumping, and the page appears once it's there. |
 | 1.3.10 | Updates work even when GitHub's hourly limit for your internet address is used up (common on a VPN or shared connection): the overlay asks the release page instead. A check that fails now says why, instead of "Up to date". |

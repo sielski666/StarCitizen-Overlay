@@ -479,23 +479,9 @@
                 <TextBlock Classes="label" Text="PORTAL" />
               </StackPanel>
             </TabItem.Header>
-            <ScrollViewer Margin="10,8,12,12">
-              <StackPanel Spacing="12">
-                <Border Classes="card hero" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Classes="kicker" Text="MEMBERS PORTAL" />
-                    <TextBlock Classes="big glow" Text="{Binding PortalName}" TextWrapping="Wrap" />
-                    <TextBlock Classes="dim" Text="{Binding PortalHost}" />
-                  </StackPanel>
-                </Border>
-                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
-                        Content="Pop out into its own window" Command="{Binding OpenPortalCommand}" />
-                <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead" Command="{Binding OpenPortalInBrowserCommand}" />
-                <Border Classes="card" Padding="12,10">
-                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SiteTabNote}" />
-                </Border>
-              </StackPanel>
-            </ScrollViewer>
+            <!-- Empty while the page sits over it (no flash of buttons while the overlay grows); in game mode, why it's hidden. -->
+            <TextBlock Classes="dim" Text="{Binding SiteTabNote}" IsVisible="{Binding ClickThrough}" TextWrapping="Wrap"
+                       TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" />
           </TabItem>
 
           <!-- UEX: a community website, shown in the tab like the portal. No bot needed. -->
@@ -506,25 +492,9 @@
                 <TextBlock Classes="label" Text="UEX" />
               </StackPanel>
             </TabItem.Header>
-            <ScrollViewer Margin="10,8,12,12">
-              <StackPanel Spacing="12">
-                <Border Classes="card hero" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Classes="kicker" Text="TRADE AND PRICES" />
-                    <TextBlock Classes="big glow" Text="UEX" TextWrapping="Wrap" />
-                    <TextBlock Classes="dim" Text="uexcorp.space" />
-                    <TextBlock TextWrapping="Wrap" Text="Commodity prices at every terminal, trade routes, item and ship prices, and refinery yields, kept up to date by players." />
-                  </StackPanel>
-                </Border>
-                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
-                        Content="Pop out into its own window" Command="{Binding OpenSiteCommand}" CommandParameter="uex" />
-                <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead"
-                        Command="{Binding OpenSiteInBrowserCommand}" CommandParameter="uex" />
-                <Border Classes="card" Padding="12,10">
-                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SiteTabNote}" />
-                </Border>
-              </StackPanel>
-            </ScrollViewer>
+            <!-- Empty while the page sits over it (no flash of buttons while the overlay grows); in game mode, why it's hidden. -->
+            <TextBlock Classes="dim" Text="{Binding SiteTabNote}" IsVisible="{Binding ClickThrough}" TextWrapping="Wrap"
+                       TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" />
           </TabItem>
 
           <!-- Erkul: a community website, shown in the tab like the portal. No bot needed. -->
@@ -535,25 +505,9 @@
                 <TextBlock Classes="label" Text="ERKUL" />
               </StackPanel>
             </TabItem.Header>
-            <ScrollViewer Margin="10,8,12,12">
-              <StackPanel Spacing="12">
-                <Border Classes="card hero" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Classes="kicker" Text="SHIP FITS" />
-                    <TextBlock Classes="big glow" Text="Erkul" TextWrapping="Wrap" />
-                    <TextBlock Classes="dim" Text="erkul.games" />
-                    <TextBlock TextWrapping="Wrap" Text="Plan a ship loadout: weapons, shields, power and coolers, with DPS, shield and flight numbers for every fit." />
-                  </StackPanel>
-                </Border>
-                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
-                        Content="Pop out into its own window" Command="{Binding OpenSiteCommand}" CommandParameter="erkul" />
-                <Button Classes="link" HorizontalAlignment="Left" Content="Open in my browser instead"
-                        Command="{Binding OpenSiteInBrowserCommand}" CommandParameter="erkul" />
-                <Border Classes="card" Padding="12,10">
-                  <TextBlock Classes="dim" TextWrapping="Wrap" Text="{Binding SiteTabNote}" />
-                </Border>
-              </StackPanel>
-            </ScrollViewer>
+            <!-- Empty while the page sits over it (no flash of buttons while the overlay grows); in game mode, why it's hidden. -->
+            <TextBlock Classes="dim" Text="{Binding SiteTabNote}" IsVisible="{Binding ClickThrough}" TextWrapping="Wrap"
+                       TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" />
           </TabItem>
         </TabControl>
 
