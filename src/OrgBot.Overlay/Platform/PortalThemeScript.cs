@@ -3,8 +3,9 @@ using System.Text.Json;
 namespace OrgBot.Overlay.Platform;
 
 /// <summary>
-/// The page script that forces the overlay's look over the members portal inside the portal window:
-/// PortalTheme.css for the look, and PortalTheme.js to recolour whatever the site's own scripts colour in.
+/// The page script that shows the members portal in navy inside the portal window. The site keeps its own layout
+/// and colours; PortalTheme.js only turns its blacks and dark greys navy (in its stylesheets and in colours its
+/// scripts set), and PortalTheme.css covers the page behind it.
 /// Only on the portal's own site (with or without "www."), so Discord's login pages and other sites look as normal.
 /// The real website is not changed.
 /// </summary>

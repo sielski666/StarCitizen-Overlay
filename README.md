@@ -133,7 +133,7 @@ JOBS and ME show org activity and your own standing. They appear only when your 
 | --- | --- |
 | JOBS | Open jobs and events posted from the Org Menu in Discord, with reward, crew size, time and any requirement. Press the button on a card to sign up, or to drop out if you're already on it. A badge on the tab counts open jobs. |
 | ME | Your rank, plus your credits, treasury, IOUs and stocks if your org uses them. Sign out is here too. |
-| PORTAL | Opens your org's members website in its own window on top of the game, or in your normal browser. It works even without signing in to the bot. F9 hides it along with the overlay. The portal is shown in a dark navy look that matches the overlay. |
+| PORTAL | Opens your org's members website in its own window on top of the game, or in your normal browser. It works even without signing in to the bot. F9 hides it along with the overlay. The portal keeps the site's own layout and colours, with its black backgrounds turned navy to match the overlay. |
 | UEX | Opens [UEX](https://uexcorp.space) (commodity prices, trade routes, item and ship prices) in its own window on top of the game, or in your browser. |
 | ERKUL | Opens [Erkul](https://www.erkul.games) (ship loadouts, with DPS and shield numbers) in its own window on top of the game, or in your browser. |
 
@@ -185,6 +185,7 @@ Every version so far, newest first. The overlay installs these on its own; see *
 
 | Version | What changed |
 | --- | --- |
+| 1.3.8 | The portal reskin now matches the site 1:1: the site's own boxes, tabs, timeline and tag and button colours, with only its blacks turned navy. Also a newer, code-signed graphics library, ready for signed releases. |
 | 1.3.7 | New UEX and ERKUL tabs: open UEX (trade prices and routes) or Erkul (ship fits) in a window on top of the game. Also in the tray menu. |
 | 1.3.6 | A new look for the members portal: plain dark navy with blue buttons, flat tables and headers, highlighted rows kept as a soft tint, and the site's own text sizes and menu. |
 | 1.3.5 | The portal window always uses the overlay's look; the button that switched to the website's own design is gone. |
