@@ -183,6 +183,11 @@ public sealed partial class MainWindow : Window
         }
 
         GrowForSite();
+        ShowDock(site);
+    }
+
+    private void ShowDock(WebSite site)
+    {
         if (!_docked.TryGetValue(site.Key, out var page))
         {
             page = new PortalWindow(_settings, site, this, docked: true);
@@ -213,6 +218,11 @@ public sealed partial class MainWindow : Window
         {
             _dockShown?.Hide();
             _dockShown = page;
+        }
+
+        if (_resize is not null)
+        {
+            return; // still growing: the page appears once the overlay has reached its size (see Resize)
         }
 
         PlaceDock();
@@ -254,17 +264,7 @@ public sealed partial class MainWindow : Window
         // Keep the overlay's top-left corner where it is, unless that would push it off the screen.
         var x = Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - (int)(width * scale)));
         var y = Math.Clamp(Position.Y, area.Y, Math.Max(area.Y, area.Bottom - (int)(height * scale)));
-        _resizingForSite = true;
-        try
-        {
-            Position = new PixelPoint(x, y);
-            Width = width;
-            Height = height;
-        }
-        finally
-        {
-            _resizingForSite = false;
-        }
+        Resize(new PixelPoint(x, y), width, height);
     }
 
     /// <summary>Back to the overlay's own size and place.</summary>
@@ -276,17 +276,64 @@ public sealed partial class MainWindow : Window
         }
 
         _normalPlace = null;
-        _resizingForSite = true;
-        try
+        Resize(normal.Position, normal.Width, normal.Height);
+    }
+
+    // ---- the grow/shrink animation -----------------------------------------------------------------------------------
+
+    private DispatcherTimer? _resize;
+    private (PixelPoint Position, double Width, double Height)? _resizeTo; // where the running animation ends
+
+    /// <summary>How long the overlay takes to grow to site size or shrink back.</summary>
+    private static readonly TimeSpan ResizeTime = TimeSpan.FromMilliseconds(240);
+
+    /// <summary>
+    /// Glides the overlay to a new place and size (ease-out), then shows the site page if a site tab is open. A new
+    /// call takes over from wherever the last one had got to, so quick tab switching never jumps.
+    /// </summary>
+    private void Resize(PixelPoint toPosition, double toWidth, double toHeight)
+    {
+        _resize?.Stop();
+        var (fromPosition, fromWidth, fromHeight) = (Position, Width, Height);
+        _resizeTo = (toPosition, toWidth, toHeight);
+        var started = DateTime.UtcNow;
+        var timer = _resize = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
+        void Step()
         {
-            Position = normal.Position;
-            Width = normal.Width;
-            Height = normal.Height;
+            var t = Math.Clamp((DateTime.UtcNow - started) / ResizeTime, 0, 1);
+            var e = 1 - Math.Pow(1 - t, 3);
+            _resizingForSite = true;
+            try
+            {
+                Position = new PixelPoint(
+                    (int)Math.Round(fromPosition.X + (toPosition.X - fromPosition.X) * e),
+                    (int)Math.Round(fromPosition.Y + (toPosition.Y - fromPosition.Y) * e));
+                Width = fromWidth + (toWidth - fromWidth) * e;
+                Height = fromHeight + (toHeight - fromHeight) * e;
+            }
+            finally
+            {
+                _resizingForSite = false;
+            }
+
+            if (t >= 1)
+            {
+                timer.Stop();
+                if (_resize == timer)
+                {
+                    _resize = null;
+                    _resizeTo = null;
+                    if (WantedSite is { } site)
+                    {
+                        Dispatcher.UIThread.Post(() => ShowDock(site), DispatcherPriority.Background); // after layout
+                    }
+                }
+            }
         }
-        finally
-        {
-            _resizingForSite = false;
-        }
+
+        timer.Tick += (_, _) => Step();
+        timer.Start();
+        Step();
     }
 
     private bool _placeQueued;
@@ -383,7 +430,7 @@ public sealed partial class MainWindow : Window
         _keyPoll.Stop();
         CloseAllPages();
         _island?.Close();
-        var (position, width, height) = _normalPlace ?? (Position, Width, Height); // its own size, not the site size
+        var (position, width, height) = _normalPlace ?? _resizeTo ?? (Position, Width, Height); // its own size, not the site size
         _settings.Left = position.X;
         _settings.Top = position.Y;
         _settings.Width = width;
@@ -578,12 +625,12 @@ public sealed partial class MainWindow : Window
 
         if (_dockShown is { } page)
         {
-            if (shown)
+            if (shown && _resize is null)
             {
                 page.Show(this);
                 PlaceDockSoon();
             }
-            else
+            else if (!shown)
             {
                 page.Hide();
             }
