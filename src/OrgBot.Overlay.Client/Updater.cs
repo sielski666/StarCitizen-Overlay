@@ -40,9 +40,20 @@ public sealed class Updater(HttpClient http, Uri feed, Version current, string e
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("OrgBotOverlay", Current.ToString()));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         using var response = await http.SendAsync(request, ct);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null; // no releases yet
+        }
+
         if (!response.IsSuccessStatusCode)
         {
-            return null; // no releases yet, the feed is private, or GitHub is busy: try again later
+            // GitHub busy, its hourly limit for this internet address reached, or something in between blocking it.
+            // Said out loud on a manual check rather than passed off as "up to date".
+            var limited = response.Headers.TryGetValues("x-ratelimit-remaining", out var left) && left.FirstOrDefault() == "0";
+            throw new HttpRequestException(limited
+                ? "GitHub's hourly limit for your internet address is used up"
+                : $"GitHub answered {(int)response.StatusCode} {response.ReasonPhrase}".TrimEnd(),
+                null, response.StatusCode);
         }
 
         return Parse(await response.Content.ReadAsStringAsync(ct), Current);

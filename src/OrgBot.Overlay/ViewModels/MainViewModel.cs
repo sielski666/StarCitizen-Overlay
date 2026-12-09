@@ -946,7 +946,9 @@ public sealed partial class MainViewModel : ObservableObject
                 return false; // can't write next to itself: say so once, don't keep trying
             }
 
-            Say(UpdateReady ? Waiting() : manual ? "Couldn't reach GitHub to check for updates" : null);
+            Say(UpdateReady ? Waiting() : manual
+                ? e is HttpRequestException { StatusCode: not null } ? $"Couldn't check for updates: {e.Message}" : "Couldn't reach GitHub to check for updates"
+                : null);
             return true;
         }
         finally

@@ -122,6 +122,18 @@ public sealed class UpdaterTests : IDisposable
         Assert.Null(await updater.CheckAsync());
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task GitHub_refusing_is_an_error_not_up_to_date(HttpStatusCode status)
+    {
+        var updater = new Updater(new HttpClient(new Serve([], status)), new Uri("https://example.com/feed"),
+            new Version(1, 0, 0), Path.Combine(_folder, Updater.AssetName));
+        var e = await Assert.ThrowsAsync<HttpRequestException>(() => updater.CheckAsync());
+        Assert.Equal(status, e.StatusCode);
+        Assert.Contains(((int)status).ToString(), e.Message);
+    }
+
     [Fact]
     public void Updates_are_on_by_default_from_the_overlays_releases()
     {
